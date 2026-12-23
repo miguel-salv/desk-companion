@@ -1,0 +1,25 @@
+# Keys and passwords
+secrets.h
+.env
+.env.*
+!.env.example
+
+# Build output
+build/
+__pycache__/
+*.pyc
+
+# Large files kept only on this Mac
+/v1/media/
+/v1/vendor/
+/v1/.impeccable/mocks/
+/v1/.impeccable/questions/
+
+# KiCad local files
+*-backups/
+*.kicad_prl
+fp-info-cache
+~*.lck
+_autosave-*
+
+.DS_Store

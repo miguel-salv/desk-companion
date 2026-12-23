@@ -1,0 +1,141 @@
+{
+  "title": "Choose the Kirby panel world",
+  "question": "The roll assigned a 1990s HAL-style pack shot: the 320×240 panel is the front of the box, Kirby is the character, the live clock is the screenshot. Keep it, take an alternate, play the category straight, or re-roll. This roll ran against the live catalog (seed 19a1f471).",
+  "options": [
+    {
+      "id": "assigned",
+      "label": "HAL Pack Shot",
+      "kicker": "THE ROLL",
+      "lineage": "1990s Japanese consumer-software boxes, HAL Laboratory Kirby SKUs",
+      "thesis": "The panel is the box front: Kirby is the pack character and the live clock is the screenshot.",
+      "palette": ["#ff3eb5", "#ffe14d", "#1a6bff", "#f7f4ea", "#16141c"],
+      "materials": ["offset game-box print", "foil burst stickers", "die-cut screenshot window"],
+      "viewport": "Landscape 320×240. Kirby owns the left third. A hard-edged screenshot window holds 12:00 as the pack shot, date as a catalog caption, Alarm as a yellow burst.",
+      "risk": "Reads as merch nostalgia if the screenshot window is not the largest, sharpest thing on the panel.",
+      "raised": [
+        {
+          "from": "calendar pinup pad",
+          "raise": "Kirby is a stable printed plate; only the time pad updates — the character does not jitter with the digits."
+        },
+        {
+          "from": "iridescent cloud edge",
+          "raise": "Candy print lives in bursts and keylines; the screenshot stays high-contrast so 12:00 never competes with magenta."
+        },
+        {
+          "from": "gravity rain garden",
+          "raise": "Swipe is a pack-shot gravity shift: Kirby and the window fall toward the next app, not a generic fade."
+        }
+      ],
+      "comp": ".impeccable/mocks/decision/assigned.webp"
+    },
+    {
+      "id": "model-pick",
+      "label": "Game Boy LCD",
+      "kicker": "IMPECCABLE’S PICK",
+      "lineage": "Game Boy Color LCD and in-game HUD",
+      "thesis": "The device is a handheld LCD: time is a HUD and Kirby is a sprite on the playfield.",
+      "palette": ["#1a2330", "#4a6b48", "#c4e07a", "#ff8ec8", "#f2f6e8"],
+      "materials": ["dot-matrix LCD", "pixel tiles", "inset plastic bezel"],
+      "viewport": "Chunky pixel 12:00 top-center, Kirby idle-bobs on a ground tile, date as a tiny status line, Alarm as a d-pad ghost at the bottom.",
+      "risk": "Also the direction most runs in this category land on — pixel Kirby on a tiny LCD is the familiar handheld move.",
+      "comp": ".impeccable/mocks/decision/model-pick.webp"
+    },
+    {
+      "id": "challenger-crt-arcade-pixel-glow",
+      "label": "Phosphor Playfield",
+      "verdict": "wins",
+      "lineage": "pixel-art arcade cabinet screens",
+      "thesis": "The panel is a 240-line arcade stage: time is the score HUD and Kirby is the sprite.",
+      "palette": ["#07060c", "#ff4da6", "#ffe566", "#3dff9a", "#6ec8ff"],
+      "materials": ["fat luminous pixels", "scanlines", "phosphor bloom"],
+      "viewport": "Score-style 12:00 pinned to the top edge in 8×8 caps; Kirby on a tiled ground; date and Alarm as cabinet chrome.",
+      "case": "Wins both axes: Kirby fans identify a glowing 240p stage, and time-as-score is clearer than a box screenshot.",
+      "risk": "Scanline bloom can melt the digits if the HUD is not hard-edged and integer-scaled.",
+      "comp": ".impeccable/mocks/decision/challenger-crt-arcade-pixel-glow.webp",
+      "hero": "https://impeccable.style/worlds/cards/medium-native-crt-arcade-pixel-glow-hero.webp",
+      "board": "https://impeccable.style/worlds/cards/medium-native-crt-arcade-pixel-glow.webp"
+    },
+    {
+      "id": "challenger-seven-segment-alarm-clock",
+      "label": "Ghost-Cell Clock",
+      "verdict": "competitive",
+      "lineage": "seven-segment bedside clocks, scoreboards, and price totems",
+      "thesis": "Time is four digits of law; Kirby sits beside an eight-cell mask that designs the unlit segments too.",
+      "palette": ["#0b0b0b", "#ff2a1a", "#3a1515", "#ff7eb6", "#1a1a1a"],
+      "materials": ["LED segments", "matte near-black housing", "ghost cells"],
+      "viewport": "Four huge red 12:00 digits with visible unlit ghosts; Kirby as a small sprite under the colon; Alarm as a mode pip.",
+      "case": "Holds product clarity — this is unmistakably a clock — and loses Kirby identification to the pack shot.",
+      "risk": "Becomes a generic LED clock if Kirby is a sticker instead of a sprite that lives in the mask.",
+      "comp": ".impeccable/mocks/decision/challenger-seven-segment-alarm-clock.webp",
+      "hero": "https://impeccable.style/worlds/cards/signals-instruments-seven-segment-alarm-clock-hero.webp",
+      "board": "https://impeccable.style/worlds/cards/signals-instruments-seven-segment-alarm-clock.webp"
+    },
+    {
+      "id": "challenger-monochrome-product-marketing",
+      "label": "One-Accent Instrument",
+      "verdict": "competitive",
+      "lineage": "monochrome product marketing with one restrained accent",
+      "thesis": "Near-black on near-white, Kirby pink used four times, time as the only dense product screenshot.",
+      "palette": ["#f4f4f1", "#141414", "#ff4fa3"],
+      "materials": ["hairline rules", "soft radial screenshot ground", "ghost buttons"],
+      "viewport": "Huge black 12:00 on paper, one pink Kirby, date in a small geometric sans, Alarm as a hairline ghost button.",
+      "case": "Holds clock clarity via a restrained scale; loses audience identification — it reads as software, not a Kirby object.",
+      "risk": "This is the React-website look the hardware already refused; it can feel like the wrong medium even when it is legible.",
+      "comp": ".impeccable/mocks/decision/challenger-monochrome-product-marketing.webp",
+      "hero": "https://impeccable.style/worlds/cards/digital-design-canon-monochrome-product-marketing-hero.webp",
+      "board": "https://impeccable.style/worlds/cards/digital-design-canon-monochrome-product-marketing.webp"
+    },
+    {
+      "id": "challenger-calendar-pinup-pad",
+      "label": "Pin-up Date Pad",
+      "verdict": "declined",
+      "lineage": "advertising wall calendars with a painted plate and tear-off pad",
+      "thesis": "Kirby is the painted plate; the live clock is a tear-off pad under a gold merchant rule.",
+      "palette": ["#f3e6d4", "#c45c4a", "#c9a227", "#2b2118"],
+      "materials": ["painted plate", "thin tear-off paper", "gold rule"],
+      "viewport": "Kirby fills the top half; a date/time pad sits under a gold line.",
+      "case": "Loses both: a calendar is not a clock, and hardware-store ephemera is not this audience.",
+      "kept": "A stable character plate with a live pad underneath.",
+      "hero": "https://impeccable.style/worlds/cards/vernacular-ephemera-calendar-pinup-pad-hero.webp"
+    },
+    {
+      "id": "challenger-iridescent-cloud-edge",
+      "label": "Iridescent Cloud Edge",
+      "verdict": "declined",
+      "lineage": "cloud-edge diffraction: mint, rose, violet fringe on white",
+      "thesis": "The panel is a cloud body with color only at a hairline spectral edge.",
+      "palette": ["#f7f8fc", "#9aa3b0", "#9ff0d0", "#f4a4c8", "#b39bff"],
+      "materials": ["cloud white", "spectral fringe", "slate body ink"],
+      "viewport": "Quiet time on white; color only at the rim.",
+      "case": "Loses both: weather-atmosphere is not the product job, and Kirby is candy, not meteorology.",
+      "kept": "Color confined to edges so the time field stays high-contrast.",
+      "hero": "https://impeccable.style/worlds/cards/clouds-storms-auroras-iridescent-cloud-edge-hero.webp"
+    },
+    {
+      "id": "challenger-gravity-rain-garden",
+      "label": "Gravity Rain Garden",
+      "verdict": "declined",
+      "lineage": "surreal gardens where rain falls by cloud color",
+      "thesis": "Each app is a gravity; Kirby walks the rain toward the next tool.",
+      "palette": ["#3d4a3f", "#6b8f9c", "#c45c4a", "#111111"],
+      "materials": ["dusk garden", "colored rain", "bent baselines"],
+      "viewport": "Kirby standing in a local gravity with time as a falling label.",
+      "case": "Loses both: a physics garden hides HH:MM and is not Kirby’s candy roundness.",
+      "kept": "Swipe as a change of gravity, not a page fade.",
+      "hero": "https://impeccable.style/worlds/cards/dream-surreal-impossible-worlds-gravity-rain-garden-hero.webp"
+    }
+  ],
+  "reroll": { "registers": ["safer", "bolder"] },
+  "buildPath": { "value": "comp", "toggle": true },
+  "canon": true,
+  "canonCard": {
+    "label": "Mascot gadget clock",
+    "thesis": "A consumer clock face with Kirby as decoration: purple-pink gradients, rounded pills, character sticker.",
+    "palette": ["#32225a", "#ff82b9", "#78c3ff", "#ffe68c", "#fff5eb"],
+    "materials": ["soft UI gradients", "pill buttons", "widget chrome"],
+    "viewport": "Centered 12:00 on a purple-blue wash, asterisks in the corners, Alarm hint at the bottom, Kirby absent or a small badge.",
+    "risk": "Indistinguishable from a themed LVGL demo by design — the category standard, played straight.",
+    "comp": ".impeccable/mocks/decision/canon.webp"
+  },
+  "steer": true
+}

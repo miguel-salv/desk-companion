@@ -1,0 +1,208 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-08-22T13:38:00-04:00",
+  "title": "Design System: Phosphor Playfield",
+  "extensions": {
+    "colorMeta": {
+      "warp-star-gold": {
+        "role": "primary",
+        "displayName": "Warp-Star Gold",
+        "canonical": "#ffe566",
+        "tonalRamp": ["#3d3208", "#6b5610", "#9a7c18", "#c8a220", "#e8c43a", "#ffe566", "#ffee99", "#fff7cc"]
+      },
+      "candy-pink": {
+        "role": "secondary",
+        "displayName": "Candy Pink",
+        "canonical": "#ff8ec8",
+        "tonalRamp": ["#4a1530", "#7a2450", "#aa3370", "#d44a94", "#ff8ec8", "#ffadd6", "#ffcce4", "#ffe6f2"]
+      },
+      "shoe-red": {
+        "role": "tertiary",
+        "displayName": "Shoe Red",
+        "canonical": "#dc3050",
+        "tonalRamp": ["#3a0814", "#6a1024", "#9a1834", "#c42444", "#dc3050", "#e86a80", "#f0a0b0", "#f8d0d8"]
+      },
+      "stage-cream": {
+        "role": "neutral",
+        "displayName": "Stage Cream",
+        "canonical": "#ffecd6",
+        "tonalRamp": ["#3d2e20", "#6b5440", "#9a7a60", "#c4a090", "#e8c8b0", "#ffecd6", "#fff5ea", "#fffaf5"]
+      },
+      "phosphor-black": {
+        "role": "neutral",
+        "displayName": "Phosphor Black",
+        "canonical": "#07060c",
+        "tonalRamp": ["#07060c", "#12101c", "#1e1a2a", "#2a2438", "#3a3448", "#5a5468", "#8a8498", "#c4c0cc"]
+      },
+      "panel-ink": {
+        "role": "neutral",
+        "displayName": "Panel Ink",
+        "canonical": "#12101c",
+        "tonalRamp": ["#07060c", "#12101c", "#1c1830", "#2a2444", "#3c3458", "#5c5478", "#8c8498", "#c4c0cc"]
+      },
+      "tile-a": {
+        "role": "neutral",
+        "displayName": "Tile A",
+        "canonical": "#2a1a26",
+        "tonalRamp": ["#120c14", "#1c1218", "#2a1a26", "#3a2834", "#4e3848", "#6a5060", "#8a7080", "#c4a8b4"]
+      },
+      "tile-b": {
+        "role": "neutral",
+        "displayName": "Tile B",
+        "canonical": "#120c14",
+        "tonalRamp": ["#08060a", "#120c14", "#1a141c", "#2a1a26", "#3a2834", "#564048", "#7a6068", "#b498a0"]
+      },
+      "tile-line": {
+        "role": "neutral",
+        "displayName": "Tile Line",
+        "canonical": "#402834",
+        "tonalRamp": ["#120c14", "#1c1418", "#2a1a26", "#402834", "#583848", "#705060", "#987888", "#c8b0b8"]
+      },
+      "bronze-key": {
+        "role": "neutral",
+        "displayName": "Bronze Key",
+        "canonical": "#5c3a20",
+        "tonalRamp": ["#1c1008", "#2c1c10", "#3c2818", "#5c3a20", "#7a5028", "#9a6a38", "#c49458", "#e8c898"]
+      },
+      "text-dim": {
+        "role": "neutral",
+        "displayName": "Text Dim",
+        "canonical": "#c4a096",
+        "tonalRamp": ["#3a2824", "#5a4038", "#7a584c", "#9a7064", "#c4a096", "#d4b8b0", "#e4d0c8", "#f4e8e4"]
+      },
+      "pressed-pink": {
+        "role": "secondary",
+        "displayName": "Pressed Pink",
+        "canonical": "#dc4678",
+        "tonalRamp": ["#3a1020", "#5a1830", "#8a2448", "#b43460", "#dc4678", "#e87098", "#f0a0b8", "#f8d0dc"]
+      }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Seven-Seg", "purpose": "Clock, temp, stopwatch, timer, and stepper digits. Bitmap 36×64, not kirby_font_48." },
+      "title": { "displayName": "Phosphor 16", "purpose": "AM/PM, weather tag, LAST/HIGH, in-game score, overlay words." },
+      "label": { "displayName": "Phosphor 8", "purpose": "HUD corners, hints, HOUR/MIN. 1px letter-space." }
+    },
+    "shadows": [],
+    "motion": [
+      { "name": "colon-pulse", "value": "opacity 70→cover, 520ms linear infinite ping-pong", "purpose": "7-seg colon on clock, stopwatch, timer, and alarm setter." },
+      { "name": "star-bob", "value": "translateY ±3px, 700ms ease-in-out infinite", "purpose": "Two lip warp-stars per room." },
+      { "name": "kirby-bob", "value": "translateY ±6px, 640ms ease-in-out infinite", "purpose": "Clock Kirby idle only." },
+      { "name": "kirby-wave", "value": "6 frame swaps at 120ms (~720ms)", "purpose": "Clock pose: wave vs inhale, every 12–22s." },
+      { "name": "kirby-inhale", "value": "900ms hold on inhale frame", "purpose": "Clock pose alternate." },
+      { "name": "kirby-hop", "value": "squash 75ms, pop −16px 110ms, land 130ms, bounce 70/80ms", "purpose": "Clock tap-to-hop; game catch-hop is separate." },
+      { "name": "room-slide", "value": "160ms LVGL OVER_LEFT / OVER_RIGHT", "purpose": "Horizontal app change. No warp-star VFX." },
+      { "name": "click-poof", "value": "8 squares, 240–436ms ease-out", "purpose": "Touch confirmation particles." }
+    ],
+    "breakpoints": [
+      { "name": "panel", "value": "320x240", "purpose": "The only viewport. Integer nearest-neighbor scale in the desktop sim." }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Candy-pink tile with gold 1px rim and cream 16px label. Play, Start, Armed.",
+      "html": "<button class=\"ds-btn-primary\" type=\"button\">Play</button>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; justify-content: center; min-width: 176px; height: 32px; padding: 0 16px; background: linear-gradient(#ff8ec8, #c45a88); color: #ffecd6; font-family: ui-monospace, 'IBM Plex Mono', monospace; font-size: 16px; font-weight: 400; letter-spacing: 0; border: 1px solid #ffe566; border-radius: 0; box-shadow: none; cursor: pointer; } .ds-btn-primary:hover { background: linear-gradient(#ffadd6, #d44a94); } .ds-btn-primary:focus-visible { outline: 1px solid #ffe566; outline-offset: 2px; } .ds-btn-primary:active { background: linear-gradient(#dc4678, #8a2448); }"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Bronze-key tile for Reset, Off, and other resting actions.",
+      "html": "<button class=\"ds-btn-secondary\" type=\"button\">Reset</button>",
+      "css": ".ds-btn-secondary { display: inline-flex; align-items: center; justify-content: center; min-width: 136px; height: 32px; padding: 0 16px; background: linear-gradient(#5c3a20, #3c2818); color: #ffecd6; font-family: ui-monospace, 'IBM Plex Mono', monospace; font-size: 16px; font-weight: 400; border: 1px solid #ffe566; border-radius: 0; box-shadow: none; cursor: pointer; } .ds-btn-secondary:hover { background: linear-gradient(#7a5028, #5c3a20); } .ds-btn-secondary:focus-visible { outline: 1px solid #ffe566; outline-offset: 2px; } .ds-btn-secondary:active { background: linear-gradient(#3c2818, #1c1008); }"
+    },
+    {
+      "name": "Danger Button",
+      "kind": "button",
+      "refersTo": "button-danger",
+      "description": "Shoe-red tile for Dismiss on firing overlays.",
+      "html": "<button class=\"ds-btn-danger\" type=\"button\">Dismiss</button>",
+      "css": ".ds-btn-danger { display: inline-flex; align-items: center; justify-content: center; min-width: 180px; height: 44px; padding: 0 16px; background: linear-gradient(#dc3050, #9a1834); color: #ffecd6; font-family: ui-monospace, 'IBM Plex Mono', monospace; font-size: 16px; font-weight: 400; border: 1px solid #ffe566; border-radius: 0; box-shadow: none; cursor: pointer; } .ds-btn-danger:hover { background: linear-gradient(#e86a80, #dc3050); } .ds-btn-danger:focus-visible { outline: 1px solid #ffe566; outline-offset: 2px; } .ds-btn-danger:active { background: linear-gradient(#9a1834, #3a0814); }"
+    },
+    {
+      "name": "Seven-Seg Scoreboard",
+      "kind": "custom",
+      "refersTo": "seven-seg",
+      "description": "36×64 gold phosphor glyphs. The clock, temp, timer, and stepper face.",
+      "html": "<div class=\"ds-seven-seg\" aria-label=\"12:00\"><span>1</span><span>2</span><span class=\"ds-seven-seg-colon\">:</span><span>0</span><span>0</span></div>",
+      "css": ".ds-seven-seg { display: flex; align-items: center; gap: 4px; color: #ffe566; font-family: ui-monospace, 'IBM Plex Mono', monospace; font-size: 64px; font-weight: 700; line-height: 1; letter-spacing: 0; text-shadow: none; } .ds-seven-seg span { display: inline-block; width: 36px; height: 64px; text-align: center; } .ds-seven-seg-colon { width: 14px; animation: ds-colon-pulse 1.04s linear infinite alternate; } @keyframes ds-colon-pulse { from { opacity: 0.7; } to { opacity: 1; } }"
+    },
+    {
+      "name": "HUD Label",
+      "kind": "custom",
+      "refersTo": "hud-label",
+      "description": "8px phosphor HUD. Cream top-left, pink top-right, 1px letter-space.",
+      "html": "<div class=\"ds-hud\"><span class=\"ds-hud-cream\">SAT AUG 22</span><span class=\"ds-hud-pink\">^ ALARM</span></div>",
+      "css": ".ds-hud { display: flex; justify-content: space-between; align-items: flex-start; width: 304px; padding: 8px; font-family: ui-monospace, 'IBM Plex Mono', monospace; font-size: 8px; letter-spacing: 1px; line-height: 1; text-transform: uppercase; } .ds-hud-cream { color: #ffecd6; } .ds-hud-pink { color: #ff8ec8; }"
+    },
+    {
+      "name": "Stepper Chevron",
+      "kind": "input",
+      "refersTo": "stepper-chevron",
+      "description": "Gold-rimmed 24px chevron over a two-digit 7-seg well. Alarm hour/minute and timer set.",
+      "html": "<div class=\"ds-stepper\"><button class=\"ds-stepper-chev\" type=\"button\" aria-label=\"up\">▲</button><div class=\"ds-stepper-digits\"><span>0</span><span>7</span></div><button class=\"ds-stepper-chev\" type=\"button\" aria-label=\"down\">▼</button></div>",
+      "css": ".ds-stepper { display: inline-flex; flex-direction: column; align-items: stretch; width: 80px; gap: 0; } .ds-stepper-chev { height: 24px; background: #07060c; color: #ffe566; border: 1px solid #ffe566; border-radius: 0; box-shadow: none; font-size: 10px; cursor: pointer; } .ds-stepper-chev:hover { background: #12101c; } .ds-stepper-chev:focus-visible { outline: 1px solid #ffe566; outline-offset: 2px; } .ds-stepper-chev:active { background: #ffe566; color: #07060c; } .ds-stepper-digits { display: flex; justify-content: center; gap: 8px; padding: 16px 0; color: #ffe566; font-family: ui-monospace, 'IBM Plex Mono', monospace; font-size: 40px; font-weight: 700; line-height: 1; }"
+    },
+    {
+      "name": "Kirby Actor",
+      "kind": "custom",
+      "refersTo": "kirby-actor",
+      "description": "64×64 living sprite. Clock: bob, blink, wave/inhale, tap-hop. Game: blink + catch-hop only.",
+      "html": "<div class=\"ds-kirby\" aria-hidden=\"true\"><div class=\"ds-kirby-body\"></div><div class=\"ds-kirby-foot ds-kirby-foot-l\"></div><div class=\"ds-kirby-foot ds-kirby-foot-r\"></div></div>",
+      "css": ".ds-kirby { position: relative; width: 64px; height: 64px; animation: ds-kirby-bob 1.28s ease-in-out infinite alternate; } .ds-kirby-body { position: absolute; left: 10px; top: 8px; width: 44px; height: 40px; background: #ff8ec8; border-radius: 50%; } .ds-kirby-foot { position: absolute; bottom: 4px; width: 16px; height: 12px; background: #dc3050; border-radius: 50%; } .ds-kirby-foot-l { left: 12px; } .ds-kirby-foot-r { right: 12px; } @keyframes ds-kirby-bob { from { transform: translateY(0); } to { transform: translateY(-6px); } }"
+    },
+    {
+      "name": "Lip Star",
+      "kind": "custom",
+      "refersTo": "lip-star",
+      "description": "16px warp-star on the gold lip. Two per room. Bobs ±3px.",
+      "html": "<div class=\"ds-lip-star\" aria-hidden=\"true\"></div>",
+      "css": ".ds-lip-star { width: 16px; height: 16px; background: #ffe566; clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%); animation: ds-star-bob 1.4s ease-in-out infinite alternate; } @keyframes ds-star-bob { from { transform: translateY(0); } to { transform: translateY(-3px); } }"
+    },
+    {
+      "name": "Click Poof",
+      "kind": "custom",
+      "refersTo": "click-poof",
+      "description": "Eight 6–8px squares in pink/gold/cream/shoe-red. Not a circle.",
+      "html": "<div class=\"ds-poof\" aria-hidden=\"true\"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>",
+      "css": ".ds-poof { position: relative; width: 40px; height: 40px; } .ds-poof i { position: absolute; top: 16px; left: 16px; width: 8px; height: 8px; border-radius: 0; } .ds-poof i:nth-child(1) { background: #ff8ec8; } .ds-poof i:nth-child(2) { background: #ffe566; width: 6px; height: 6px; } .ds-poof i:nth-child(3) { background: #ffecd6; } .ds-poof i:nth-child(4) { background: #dc3050; width: 6px; height: 6px; } .ds-poof i:nth-child(5) { background: #ff8ec8; width: 6px; height: 6px; } .ds-poof i:nth-child(6) { background: #ffe566; } .ds-poof i:nth-child(7) { background: #ffecd6; width: 6px; height: 6px; } .ds-poof i:nth-child(8) { background: #ffe566; } .ds-poof i:nth-child(1) { transform: translate(-14px, -12px); } .ds-poof i:nth-child(2) { transform: translate(12px, -10px); } .ds-poof i:nth-child(3) { transform: translate(-8px, 10px); } .ds-poof i:nth-child(4) { transform: translate(16px, 8px); } .ds-poof i:nth-child(5) { transform: translate(0, -18px); } .ds-poof i:nth-child(6) { transform: translate(-16px, 4px); } .ds-poof i:nth-child(7) { transform: translate(10px, 14px); } .ds-poof i:nth-child(8) { transform: translate(4px, -4px); }"
+    }
+  ],
+  "narrative": {
+    "northStar": "Phosphor Playfield",
+    "overview": "The 320×240 ST7789 is a 240-line arcade stage that sits on a desk, not a phone and not a toy handheld. Time, temperature, and elapsed seconds are the score. Kirby is a 64×64 sprite who plants his feet on the gold lip of a checkered floor. Atmosphere is baked into the sky bitmap — scanlines, stars, phosphor black — so the tube glows without spawning a widget for every sparkle.\n\nDemo-wow arcade is the mood: louder motion and more character than a quiet bedside clock, still Operate at arm’s length. A glance must read HH:MM. Horizontal swipe changes rooms with a stock 160ms slide; vertical swipe opens in-app pages. Character lives in the clock performer (bob, blink, wave, inhale, tap-to-hop) and in the catch game. Tools stay tools.\n\nConfirmed refusals: Game Boy bezels, CRT cabinet chrome, mint/ice cyan HUD, React chrome, circle-composed Kirby, `kirby_font_48` as the clock, drop shadows, rounded cards, and a Kirby walk cycle on every room.",
+    "keyCharacteristics": [
+      "Giant centered Warp-Star Gold 7-seg (36×64 glyphs) owns the first glance",
+      "Candy Pink is Kirby and the primary tile; Stage Cream is HUD copy",
+      "Baked playfield: sky to y=189, gold lip, 8px checker floor",
+      "Square chrome: radius 0, 1px gold rim, no LVGL shadows",
+      "Kirby only on the clock (living idle) and in the catch game"
+    ],
+    "rules": [
+      { "name": "The No-Cyan Rule", "body": "HUD is cream left, pink right. Mint, ice cyan, and leftover KIRBY_* gradient aliases are dead tokens — they already resolve to phosphor black or gold. Do not resurrect them as color.", "section": "colors" },
+      { "name": "The Scoreboard Rule", "body": "Numeric hero values are Warp-Star Gold 7-seg bitmaps. Labels around them are Stage Cream or Candy Pink 8px/16px phosphor type. Never paint the clock with kirby_font_48.", "section": "colors" },
+      { "name": "The Two-Size Rule", "body": "Copy is 8px or 16px. There is no third text size. Display numbers are bitmaps, not a third font.", "section": "typography" },
+      { "name": "The Lip Line Rule", "body": "Nothing important lives below the gold lip except Kirby’s feet and the two flanking stars. HUD and chrome stay on the 8px grid above y=176.", "section": "layout" },
+      { "name": "The Baked Atmosphere Rule", "body": "Stars and scanlines live in phos_sky. A few ui_stage_star widgets on the lip are allowed. A sky of live twinkle widgets is not. No second full sky bitmap.", "section": "elevation" },
+      { "name": "The Square Chrome Rule", "body": "Radius 0. One-pixel gold rim. Pressed state is a darker mix of the same fill, never a rounded pill.", "section": "shapes" }
+    ],
+    "dos": [
+      "Do put numeric heroes in Warp-Star Gold 7-seg (36×64) and HUD in Phosphor 8/16.",
+      "Do plant Kirby’s clock feet on the gold lip; keep two lip stars, not a constellation of widgets.",
+      "Do use Candy Pink primary tiles and Bronze Key secondary tiles with 1px gold rims and radius 0.",
+      "Do bake sky stars and scanlines into phos_sky; crop the sky at the lip (y=189).",
+      "Do keep Kirby’s living idle on the clock and his catch hop in-game."
+    ],
+    "donts": [
+      "Don't draw Game Boy bezels, CRT cabinets, mint/cyan HUD, or React-style cards and shadows.",
+      "Don't put Kirby on weather, stopwatch, alarm, timer, or the game menu; no walk cycle, no lean poses, no random idle hop.",
+      "Don't use kirby_font_48 for the clock, one lv_img per letter, per-tile objects, LVGL image shadows, or extra infinite opacity animations.",
+      "Don't add a second full sky bitmap or live sky-twinkle widgets — LV_ASSERT_HANDLER is while(1) on malloc fail.",
+      "Don't restore the warp-star room-change VFX; swipe stays the stock 160ms slide.",
+      "Don't reopen Kirby’s face pixels (eyes, gleam, blush, nubs) or swap squash frames on the bob."
+    ]
+  }
+}

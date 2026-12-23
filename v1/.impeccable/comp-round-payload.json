@@ -1,0 +1,41 @@
+{
+  "title": "Phosphor clock — pick a composition",
+  "question": "Three 320×240 layouts of the locked Phosphor Playfield clock. Same world (tube face, score digits, scanlines, pink sprite). Different structure. Approve one, combine, or steer a revision. Time must be readable as a desk clock in one second.",
+  "options": [
+    {
+      "id": "comp-hud",
+      "label": "Score HUD",
+      "kicker": "TOP BAR",
+      "thesis": "12:00 is the arcade score pinned to the top edge; Kirby idles on the tiled stage below.",
+      "palette": ["#07060c", "#ffe566", "#ff4da6", "#6ec8ff", "#3dff9a"],
+      "materials": ["8×8 score caps", "scanlines", "tiled ground"],
+      "viewport": "Gold 12:00 full width at top; date MON APR 20 as cyan HUD left; playfield tiles; pink sprite on the ground line; ALARM as a mint credit at the bottom.",
+      "risk": "If the score bar is timid, it reads as a game that forgot it is a clock.",
+      "comp": ".impeccable/mocks/comp-hud.webp"
+    },
+    {
+      "id": "comp-stage",
+      "label": "Stage Clock",
+      "kicker": "TIME OWNS THE TUBE",
+      "thesis": "The playfield IS the time: giant hard-edged 12:00 in the center, Kirby a small sprite on the ground strip.",
+      "palette": ["#07060c", "#ffe566", "#ff4da6", "#6ec8ff", "#3dff9a"],
+      "materials": ["giant score digits", "phosphor bloom on glyphs only", "quiet ground strip"],
+      "viewport": "12:00 fills the middle half of the 320×240; date and ALARM are 8-pixel corner HUD; sprite sits on a one-tile-high ground at the bottom.",
+      "risk": "Kirby can vanish; the clock job is unmistakable.",
+      "comp": ".impeccable/mocks/comp-stage.webp"
+    },
+    {
+      "id": "comp-split",
+      "label": "Side Board",
+      "kicker": "SCOREBOARD + STAGE",
+      "thesis": "A vertical scoreboard holds 12:00; the left is the playfield Kirby lives on.",
+      "palette": ["#07060c", "#ffe566", "#ff4da6", "#6ec8ff", "#3dff9a"],
+      "materials": ["side score column", "tile playfield", "scanline across both"],
+      "viewport": "Left 55% tiled stage with the pink sprite; right 45% stacked gold 12:00; MON APR 20 and ALARM under the digits as credits.",
+      "risk": "Two foci; time must stay larger than the sprite or the desk glance fails.",
+      "comp": ".impeccable/mocks/comp-split.webp"
+    }
+  ],
+  "steer": true,
+  "buildPath": { "value": "comp", "toggle": true }
+}
