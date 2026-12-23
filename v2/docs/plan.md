@@ -45,10 +45,28 @@ Found by reading v1's code. Fix all of these in step 1.
 
 ## Build order
 
-Do steps 1 to 4 in the simulator first. Stop after each one so the owner can try it.
+Do step 0 before any code, because the screen decides every layout. Do steps 1 to 4 in the simulator. Stop after each step so the owner can look at it.
+
+### 0. Pick the main hardware (done 2026-12-23)
+
+The owner picked the Waveshare ESP32-S3-Touch-LCD-3.5, a 480 × 320 screen board. See [`hardware.md`](hardware.md) for pins, cost, case sizes and what to test first. The original brief is below.
+
+Compare two or three complete setups, with current prices and stock from the sellers' own pages, and recommend one. The owner picks. Prices are for two clocks. The budget is under $150 in total for both clocks, set by the owner on 2026-12-23. Say what that includes, such as shipping, spare parts and the custom board from step 6, and what it leaves out.
+
+- **Screen:** size, resolution, touch type, viewing angle, and how dim it goes at night. Compare it with v1's 2-inch 320 × 240 panel for reading across a desk, doodling and typing notes.
+- **Processor board:** the ESP32-S3 is the default. Check that it can drive the chosen screen smoothly, with enough PSRAM and flash. Prefer a ready-made board that includes the screen, so steps 1 to 5 don't wait for a custom one.
+- **Sound:** speakers and amplifier, and whether to include a microphone.
+- **Extras:** light sensor, motion sensor, vibration, LEDs, battery. Include one only if a planned feature uses it.
+- **Fit:** outside dimensions and screen opening, checked against the owner's v1 case files.
+- **Carry-over cost:** v1's sprites and backgrounds were made for 320 × 240. Say what each screen would do to them.
+
+Small parts for the custom board, such as the clock chip and connectors, wait until step 6. Don't order anything. The owner does that.
+
+**Done when:** the owner has picked a setup, and its screen size, pins, cost and links are written in `v2/docs/hardware.md`.
 
 ### 1. A solid clock
 
+- Build for the 480 × 320 screen chosen in step 0. Keep its size in one place, not scattered through the layouts.
 - Set up `v2/firmware/` and `v2/sim/`. Keep logic (time, weather, messages, moods) in plain C++ with no Arduino or LVGL calls, so it can be unit tested on the Mac.
 - Fix every problem in the table above.
 - Replace the black idle screen with a dim night clock.
@@ -79,25 +97,25 @@ Do steps 1 to 4 in the simulator first. Stop after each one so the owner can try
 
 ### 5. Try it on real hardware
 
-- Run it on the v1 screen board before designing a new one. Measure frame rate, free memory and Wi-Fi reliability over at least a day.
+- Run it on the board chosen in step 0 before designing a custom one. Measure frame rate, free memory and Wi-Fi reliability over at least a day.
 - The pair needs two boards. One board and one simulator window is enough to start.
 
 ### 6. Custom board (`v2/hardware/`)
 
 - KiCad 10 is installed. Wanted: ESP32-S3 with PSRAM, a clock chip with battery backup, a light sensor, better audio, USB-C, and test points.
+- Keep the screen and processor from step 0 unless step 5 found a problem.
 - Check current parts, prices and stock before choosing any.
 - Run the electrical and design rule checks. The owner reviews everything before ordering.
 
 ### 7. Case (`v2/case/`)
 
-- Adapt the owner's existing case files to the new board, screen, speakers, light sensor and USB-C port.
+- Adapt the owner's existing case files to the new board, screen, speakers, light sensor and USB-C port. The front has to grow by about 22% to fit the 3.5-inch board. Sizes are in [`hardware.md`](hardware.md).
 
 ## Still to decide
 
 - **Relay:** a hosted MQTT broker or a small serverless service. Compare current free tiers, how each handles offline messages, and what happens if it shuts down. Step 2 can start with a local relay.
 - **Framework:** stay on Arduino and LVGL 8.4 like v1, or move to ESP-IDF. Staying is the default, because the v1 screens and simulator carry over.
-- **Typing notes:** on the 2-inch screen, from a phone page, or preset phrases plus doodles.
-- **Screen:** keep the v1 panel or go bigger. Decide before step 6.
+- **Typing notes:** on the 3.5-inch screen, from a phone page, or preset phrases plus doodles.
 
 ## v1 facts worth knowing
 
