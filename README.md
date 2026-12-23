@@ -1,4 +1,4 @@
-# Kirby Companion
+# Desk Companion
 
 A touchscreen desk clock with weather, an alarm, a timer, a small game and sound.
 
