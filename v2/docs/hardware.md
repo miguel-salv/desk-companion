@@ -1,6 +1,6 @@
 # v2 hardware
 
-Chosen by the owner on 2026-12-23: the **Waveshare ESP32-S3-Touch-LCD-3.5**, one per clock. Nothing has been ordered or tested yet.
+Chosen by the owner on 2026-12-23: the **Waveshare ESP32-S3-Touch-LCD-3.5**. Nothing has been ordered or tested yet.
 
 It costs the same as the 2.8-inch board that was also considered. The owner chose the bigger screen for notes and doodles, and accepts a bigger case.
 
@@ -8,17 +8,21 @@ It costs the same as the 2.8-inch board that was also considered. The owner chos
 
 Prices are from the sellers' own pages on 2026-12-23.
 
-| Part | Each | For two |
-| --- | --- | --- |
-| [ESP32-S3-Touch-LCD-3.5](https://www.waveshare.com/esp32-s3-touch-lcd-3.5.htm?sku=30733), SKU 30733, without case | $25.99 | $51.98 |
-| [BH1750 light sensor](https://www.adafruit.com/product/4681), Adafruit 4681 | $4.50 | $9.00 |
-| **Total** | | **$60.98** |
+| Part | Price |
+| --- | --- |
+| [ESP32-S3-Touch-LCD-3.5](https://www.waveshare.com/esp32-s3-touch-lcd-3.5.htm?sku=30733), SKU 30733, without case | $25.99 |
+| [BH1750 light sensor](https://www.adafruit.com/product/4681), Adafruit 4681, optional: nothing uses it yet | $4.50 |
+| **Total** | **$30.49** |
 
-- **Budget:** under $150 for both clocks, which leaves about $89.
+- **One clock:** v2 was planned as two until 2026-12-24. The budget then was under $150 for both.
 - **Not included:** shipping, import duty, spares, cables, filament, clock backup batteries and the custom board from step 6.
+- **Also needed**, not priced yet:
+  - M2 screws: six 8 mm, four 6 mm and four 5 mm.
+  - A STEMMA QT to female header cable for the light sensor.
+  - A speaker extension lead, or a speaker with a longer lead. The supplied one looks about 25 mm long in Waveshare's photo, too short to reach the side wall. Measure it first.
 - **Stock:** both could be ordered. Waveshare doesn't show a quantity.
 - **Get the right version:** SKU 30733 lists a 6 Ω 1 W speaker in the box. The -C version (SKU 30934) adds a case and camera, and doesn't list a separate speaker.
-- **Buy one board first** and run the checks at the end of this page before buying the second. This may mean paying shipping twice.
+- **Run the checks** at the end of this page as soon as the board arrives.
 
 ## The board
 
@@ -31,7 +35,7 @@ Prices are from the sellers' own pages on 2026-12-23.
 | Sound | ES8311 audio chip, NS4150B amplifier, speaker connector, one microphone |
 | Also on board | PCF85063 clock chip, QMI8658 motion sensor, AXP2101 power chip, microSD slot, USB-C |
 
-- **Microphone:** no planned feature uses it, so leave it off.
+- **Microphone:** not used by the one-clock version. It records through the ES8311 on GPIO 14, and it will also hear Kirby's own speaker, so handle that in the firmware.
 - **Left out:** vibration, LEDs and a main battery. No planned feature needs them.
 - **Clock chip:** it needs a small rechargeable battery on the `RTC_BKP` connector to keep time while unplugged.
 
@@ -73,6 +77,7 @@ Some signals go through a TCA9554 I/O expander at I2C address `0x20`:
 ## Firmware notes
 
 - **Reset the screen through the expander** before starting the display. A normal reset pin won't work.
+- **Rotate the picture and touch by 180°.** The case holds the board upside down, with BOOT and RESET facing the floor and USB-C on the left as you face the clock.
 - **Set the audio chip up over I2C.** v1's MAX98357 needed no setup, so v1's audio code won't work as it is. Turn the amplifier on with expander pin 7.
 - **Set the screen's SPI speed to 80 MHz.** Waveshare's own firmware uses 80 MHz. The Arduino graphics library defaults to 40 MHz, which would halve the frame rate.
 - **Low-brightness flicker:** Waveshare fixes this by forcing the power chip's DCDC1 output into PWM mode. The night clock will need the same fix.
@@ -117,7 +122,7 @@ If full-screen slides look rough, use a quick cut or have Kirby wipe the screen.
 1. Swipe between two full screens. Is it smooth enough?
 2. Dim the screen in a dark room. Is it dim enough, with no flicker?
 3. Play the alarm at full volume. Is a 1 W speaker loud enough?
-4. Draw a doodle and type on a test keyboard. Is touch accurate enough?
+4. Play both games and set the alarm. Is touch accurate enough?
 
 ## Sources
 

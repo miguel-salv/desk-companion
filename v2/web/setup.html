@@ -1,0 +1,463 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#09071e">
+<title>Set up your desk clock</title>
+<style>
+:root { --ink: #1a1236; --soft: #5f5480; --cloud: #f7f1fb; --mist: #e4d8f0; --plum: #6f3e57; --gold: #ffe566; --red: #b3203f; }
+* { box-sizing: border-box; }
+html { background: var(--cloud); }
+body { margin: 0; color: var(--ink); font: 17px/1.45 ui-rounded, "SF Pro Rounded", "Nunito", system-ui, sans-serif; }
+#sky { display: block; width: 100%; height: 236px; image-rendering: pixelated; background: #09071e; }
+main { max-width: 480px; margin: 0 auto; padding: 4px 20px 56px; }
+h1 { font-size: 28px; line-height: 1.15; margin: 0 0 6px; text-wrap: balance; }
+h2 { font-size: 21px; line-height: 1.2; margin: 0 0 4px; }
+p { margin: 0 0 12px; }
+section { margin-top: 38px; }
+.hint, small { color: var(--soft); font-size: 15px; }
+small { display: block; margin-top: 5px; }
+label.field { display: block; margin-top: 14px; font-weight: 600; }
+input, select { display: block; width: 100%; min-height: 50px; margin-top: 5px; padding: 10px 12px; color: var(--ink); background: #fff;
+  border: 2px solid #a797c4; border-radius: 0; font: inherit; font-weight: 400; }
+select { appearance: none; -webkit-appearance: none; padding-right: 40px;
+  background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 4' shape-rendering='crispEdges'%3E%3Cpath fill='%231a1236' d='M0 0h7v1h-1v1h-1v1h-1v1h-1v-1h-1v-1h-1v-1h-1z'/%3E%3C/svg%3E") right 14px center / 14px 8px no-repeat; }
+input::placeholder { color: #75698f; opacity: 1; }
+:focus-visible { outline: 3px solid #a3447a; outline-offset: 2px; }
+.bad input, .bad select { border-color: var(--red); }
+.error { color: var(--red); font-weight: 600; font-size: 15px; margin: 6px 0 0; }
+.error:empty { display: none; }
+.row { display: flex; gap: 12px; }
+.row > * { flex: 1; }
+.row > .narrow { flex: 0 0 92px; }
+
+button { min-height: 50px; padding: 10px 18px; font: inherit; font-weight: 700; color: var(--ink); background: var(--mist); border: 0; cursor: pointer;
+  clip-path: polygon(0 4px, 4px 4px, 4px 0, calc(100% - 4px) 0, calc(100% - 4px) 4px, 100% 4px, 100% calc(100% - 4px), calc(100% - 4px) calc(100% - 4px), calc(100% - 4px) 100%, 4px 100%, 4px calc(100% - 4px), 0 calc(100% - 4px)); }
+button:active { filter: brightness(.9); }
+button:focus-visible { outline: 0; box-shadow: inset 0 0 0 4px #a3447a; }
+button.main { width: 100%; min-height: 58px; font-size: 19px; color: #fff3e4; background: var(--plum); border: 3px solid var(--gold); clip-path: none; }
+button.main:focus-visible { background: #45213a; box-shadow: 0 0 0 3px #a3447a; }
+button.text { min-height: 44px; padding: 8px 0; background: none; clip-path: none; text-decoration: underline; text-underline-offset: 3px; color: var(--plum); }
+button[disabled] { opacity: .55; cursor: default; }
+
+.nets { margin: 10px 0 0; padding: 0; border: 2px solid #a797c4; background: #fff; }
+.net { display: flex; align-items: center; gap: 12px; min-height: 50px; padding: 8px 12px; cursor: pointer; }
+.net + .net { border-top: 1px solid var(--mist); }
+.net input { flex: none; width: 20px; min-height: 0; height: 20px; margin: 0; padding: 0; accent-color: var(--plum); }
+.net span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.net:has(input:checked) { background: #f6e3ee; font-weight: 700; }
+.net em { font-style: normal; font-weight: 400; font-size: 14px; color: var(--soft); }
+.net svg { flex: none; width: 20px; height: 16px; }
+
+#mine { margin-top: 14px; }
+.code { margin: 8px 0 12px; padding: 14px; background: var(--ink); color: var(--gold); font: 600 21px/1.5 ui-monospace, "SF Mono", Menlo, monospace;
+  text-align: center; -webkit-user-select: all; user-select: all; }
+#pairbox { text-transform: uppercase; }
+#pairbox::placeholder { text-transform: none; }
+
+#how { margin-top: 20px; }
+#how ul { list-style: none; margin: 0 0 16px; padding: 0; }
+#how li { display: flex; gap: 12px; padding: 7px 0; }
+#how li::before { content: ""; flex: none; width: 14px; height: 14px; margin-top: 6px; background: #b9a9d2; }
+#how li.good::before { background: #2f8a5b; }
+#how li.bad::before { background: var(--red); }
+#how li.busy::before { animation: blink 1s steps(2) infinite; }
+@keyframes blink { 50% { opacity: .2; } }
+@media (prefers-reduced-motion: reduce) { #how li.busy::before { animation: none; } }
+#lost { position: sticky; top: 0; z-index: 1; margin: 0; padding: 12px 20px; background: var(--gold); color: var(--ink); font-weight: 600; }
+[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<p id="lost" role="alert" hidden>This page can't reach the clock. The clock's screen shows how it is going. To change anything, scan the code on its screen again.</p>
+<canvas id="sky" role="img" aria-label="The time the clock will show"></canvas>
+<main>
+<form id="form" novalidate autocomplete="off">
+  <h1>Set up your desk clock</h1>
+  <p class="hint">The digits above show the time this clock will have.</p>
+
+  <section>
+    <h2>Wi-Fi</h2>
+    <p class="hint">The clock needs a 2.4 GHz network, so 5 GHz ones aren't listed.</p>
+    <div id="nets" class="nets" role="radiogroup" aria-label="Wi-Fi network"></div>
+    <button type="button" class="text" id="scan">Look again</button>
+    <div data-field="wifi" id="othername" hidden>
+      <label class="field">Network name<input id="wifi" maxlength="32" autocapitalize="none" autocorrect="off" spellcheck="false"></label>
+      <p class="error"></p>
+    </div>
+    <div data-field="password" id="passwordrow" hidden>
+      <label class="field">Password<input id="password" type="password" maxlength="64" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off"></label>
+      <button type="button" class="text" id="peek" aria-pressed="false">Show password</button>
+      <p class="error"></p>
+    </div>
+  </section>
+
+  <section>
+    <h2>Where this clock lives</h2>
+    <p class="hint">For its weather and time.</p>
+    <label class="field">Country<select id="country"></select></label>
+    <div data-field="city">
+      <div class="row">
+        <label class="field">City<input id="city" maxlength="60" autocorrect="off" spellcheck="false"></label>
+        <label class="field narrow" id="staterow">State<input id="state" maxlength="2" autocapitalize="characters" autocorrect="off" placeholder="IL"></label>
+      </div>
+      <p class="error"></p>
+    </div>
+    <div data-field="zone">
+      <label class="field">Time zone<select id="zone"></select></label>
+      <p class="error"></p>
+    </div>
+  </section>
+
+  <section>
+    <h2>Weather key</h2>
+    <div data-field="key">
+      <label class="field">Key from openweathermap.org<input id="key" maxlength="64" autocapitalize="none" autocorrect="off" spellcheck="false"></label>
+      <small>Without one, everything but the weather works. A new key can take a few hours to start working.</small>
+      <p class="error"></p>
+    </div>
+  </section>
+
+  <section id="otherclock" hidden>
+    <h2>The other clock</h2>
+    <div data-field="pair">
+    <div id="unpaired">
+      <p class="hint">One clock makes a code. The other clock is given it. Only do this once for each pair.</p>
+      <button type="button" id="make">Make a code</button>
+    </div>
+    <div id="mine" hidden>
+      <p>Enter this code on the other clock's setup page.</p>
+      <div class="code" id="code"></div>
+      <button type="button" id="copy">Copy code</button>
+    </div>
+    <p id="theirs" hidden>Linked, with a code from the other clock.</p>
+    <button type="button" class="text" id="again" hidden></button>
+    <label class="field" id="enter">Code from the other clock<input id="pairbox" maxlength="48" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="Leave blank if this clock makes the code"></label>
+    <p class="error"></p>
+    </div>
+    <div data-field="relay">
+      <label class="field">Relay address<input id="relay" maxlength="80" inputmode="text" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="192.168.1.5:7707"></label>
+      <small>The relay passes messages between the clocks. Both need the same one.</small>
+      <p class="error"></p>
+    </div>
+  </section>
+
+  <section>
+    <p class="error" id="general" role="alert"></p>
+    <button class="main" id="save">Save</button>
+    <div id="how" aria-live="polite" hidden><ul id="steps"></ul><button type="button" class="main" id="close" hidden>Close setup</button></div>
+  </section>
+</form>
+<div id="done" hidden>
+  <h1>The clock is ready</h1>
+  <p>Its setup Wi-Fi is off now, so your phone will go back to its usual one. You can close this page.</p>
+  <p class="hint">To change anything later, open Settings on the clock and choose Set up by phone.</p>
+</div>
+</main>
+
+<script>
+"use strict";
+/*DATA*/
+const $ = id => document.getElementById(id);
+const show = (el, on) => { el.hidden = !on; };
+
+// ---- Places and time zones ----
+
+const zones = ZONES.split("|").map(z => { const [country, name, rule] = z.split(","); return { country, name, rule: +rule }; });
+const aliases = Object.fromEntries(ALIASES.split("|").map(a => a.split("=")));
+const phoneZone = (() => {
+  let name = "";
+  try { name = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (e) {}
+  return zones.find(z => z.name === name) || zones.find(z => z.name === aliases[name]);
+})();
+const placeName = zone => zone.name.split("/").pop().replace(/_/g, " ");
+const countryName = (() => {
+  try { const n = new Intl.DisplayNames(["en"], { type: "region" }); return c => n.of(c); } catch (e) { return c => c; }
+})();
+const timeIn = (name, options) => {
+  try { return new Date().toLocaleTimeString("en-US", { timeZone: name, hour: "numeric", minute: "2-digit", ...options }); } catch (e) { return ""; }
+};
+
+// Zones that keep the same time are listed once for each country.
+function fillZones(country, rule) {
+  const seen = new Set(), select = $("zone");
+  select.replaceChildren(...zones.filter(z => z.country === country && !seen.has(z.rule) && seen.add(z.rule))
+    .map(z => new Option(placeName(z) + "  (" + timeIn(z.name) + ")", z.name)));
+  const match = zones.find(z => z.country === country && z.rule === rule && [...select.options].some(o => o.value === z.name));
+  if (match) select.value = match.name;
+  show($("staterow"), country === "US");
+  draw();
+}
+const chosenZone = () => zones.find(z => z.name === $("zone").value);
+
+// ---- The sky, with the clock's own digits ----
+
+const SEGMENTS = { 0: "abcdef", 1: "bc", 2: "abged", 3: "abgcd", 4: "fgbc", 5: "afgcd", 6: "afgedc", 7: "abc", 8: "abcdefg", 9: "abfgcd" };
+const BARS = { a: [2, 0, 7, 3], b: [8, 2, 3, 7], c: [8, 11, 3, 7], d: [2, 17, 7, 3], e: [0, 11, 3, 7], f: [0, 2, 3, 7], g: [2, 8.5, 7, 3] };
+function draw() {
+  const canvas = $("sky"), unit = 4, W = Math.ceil(innerWidth / unit), H = 59, c = canvas.getContext("2d");
+  canvas.width = W; canvas.height = H;
+  const bands = ["#09071e", "#0d0a28", "#140d36", "#1e1246", "#2c1756", "#3d1d64", "#51246f", "#672c78"];
+  bands.forEach((b, i) => { c.fillStyle = b; c.fillRect(0, i * 7, W, 11); });
+  let dice = 5;
+  const roll = n => (dice = dice * 1103515245 + 12345 & 0x7fffffff) >> 8, pick = n => roll() % n;
+
+  const zone = chosenZone(), text = zone ? timeIn(zone.name) : "";
+  const [clock, half] = text.replace(/\u202f/g, " ").split(" ");
+  const chars = [...(clock || "")], width = chars.reduce((w, ch) => w + (ch === ":" ? 6 : 13), -2) + 9;
+  let x = Math.floor((W - width) / 2);
+  for (let i = 0; i < W / 4; i++) {
+    const sx = pick(W), sy = pick(36);
+    if (sx > x - 4 && sx < x + width + 2 && sy > 9 && sy < 37) continue;  // not among the digits
+    c.fillStyle = i % 4 ? "#cdbdf0" : "#ffe566"; c.fillRect(sx, sy, 1, 1);
+  }
+  const y = 14, gold = (px, py, w, h) => {
+    for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
+      c.fillStyle = (px + i + py + j) % 2 ? "#ffe566" : "#f6c945";
+      c.fillRect(px + i, Math.round(py) + j, 1, 1);
+    }
+  };
+  for (const ch of chars) {
+    if (ch === ":") { gold(x, y + 5, 3, 3); gold(x, y + 12, 3, 3); x += 6; continue; }
+    for (const s of SEGMENTS[ch] || "") { const [bx, by, bw, bh] = BARS[s]; gold(x + bx, y + by, bw, bh); }
+    x += 13;
+  }
+  const LETTERS = { A: ["010", "101", "111", "101", "101"], P: ["110", "101", "110", "100", "100"], M: ["10001", "11011", "10101", "10001", "10001"] };
+  c.fillStyle = "#ffe566";
+  [...(half || "")].forEach((ch, n) => LETTERS[ch].forEach((row, j) => [...row].forEach((on, i) => { if (+on) c.fillRect(x + i, y + 7 + n * 7 + j, 1, 1); })));
+  canvas.setAttribute("aria-label", text ? "The clock will show " + text : "The time the clock will show");
+
+  // The page is the top of a cloud.
+  const puffs = [[3, 8], [17, 12], [33, 7], [46, 10], [62, 14], [80, 9]];  // across, and how tall
+  for (const [colour, shift, lift] of [["#c9a6dc", 27, 5], ["#f7f1fb", 0, 0]]) {
+    c.fillStyle = colour;
+    for (let from = -shift; from < W; from += 92) for (const [cx, r] of puffs)
+      for (let j = 0; j < r; j++) { const half = Math.round(Math.sqrt(r * r - j * j)); c.fillRect(from + cx - half, H - 2 - lift - j, half * 2, 1); }
+    c.fillRect(0, H - 2 - lift, W, 3 + lift);
+  }
+}
+
+// ---- Talking to the clock ----
+
+let saved = null, network = null, hidden = false, listed = "", tried = false, finished = false, losses = 0, entering = false;
+
+async function ask(path, body) {
+  const stop = new AbortController(), timer = setTimeout(() => stop.abort(), 6000);
+  try {
+    const reply = await fetch("/api/" + path, { method: path === "state" ? "GET" : "POST", headers: { "X-Setup": "1" },
+      body: path === "state" ? undefined : JSON.stringify(body || {}), signal: stop.signal, cache: "no-store" });
+    return await reply.json();
+  } finally { clearTimeout(timer); }
+}
+
+function errorAt(field, message) {
+  document.querySelectorAll(".bad[data-field]").forEach(e => e.classList.remove("bad"));
+  document.querySelectorAll("form .error").forEach(e => { e.textContent = ""; });
+  if (!message) return;
+  const box = document.querySelector(`[data-field="${field}"]`);
+  if (!box || box.hidden) { $("general").textContent = message; return; }
+  box.classList.add("bad");
+  box.querySelector(":scope > .error").textContent = message;
+  box.scrollIntoView({ block: "center" });
+  const input = box.querySelector("input, select");
+  if (input) input.focus({ preventScroll: true });
+}
+
+// ---- Wi-Fi list ----
+
+function bars(n) {
+  return "<svg viewBox='0 0 20 16' aria-hidden='true'>" + [0, 1, 2, 3].map(i =>
+    `<rect x='${i * 5}' y='${12 - i * 4}' width='4' height='${4 + i * 4}' fill='${i < n ? "#1a1236" : "#d5c8e6"}'/>`).join("") + "</svg>";
+}
+const keepsPassword = name => name === saved.wifi && saved.has_password && saved.join !== "password";
+function wifiPicked() {
+  const found = saved.networks.find(n => n.name === network);
+  show($("othername"), hidden);
+  show($("passwordrow"), hidden || (network !== null && (found ? found.locked : saved.has_password)));
+  const keep = !hidden && keepsPassword(network);
+  $("password").placeholder = keep ? "Saved. Leave blank to keep it" : hidden ? "Leave blank if it has none" : "";
+  $("save").textContent = network !== null || hidden ? "Save and connect" : "Save";
+}
+function listNetworks() {
+  const list = saved.networks.slice();
+  if (saved.wifi && !list.some(n => n.name === saved.wifi)) list.unshift({ name: saved.wifi, bars: 0, away: !saved.scanning });
+  const now = JSON.stringify([list, saved.scanning]);
+  if (now === listed) return;
+  listed = now;
+  const row = (name, note, right, checked, tapped) => {
+    const l = document.createElement("label"), i = document.createElement("input"), s = document.createElement("span");
+    l.className = "net"; i.type = "radio"; i.name = "net"; i.checked = checked; s.textContent = name;
+    i.onchange = () => { tapped(); $("password").value = ""; errorAt(); wifiPicked(); };
+    l.append(i, s);
+    if (note) { const e = document.createElement("em"); e.textContent = note; l.append(e); }
+    if (right) l.insertAdjacentHTML("beforeend", right);
+    return l;
+  };
+  $("nets").replaceChildren(
+    ...list.map(n => row(n.name, n.away ? "Not nearby" : n.locked === false ? "No password" : "", n.bars ? bars(n.bars) : "", !hidden && n.name === network,
+      () => { network = n.name; hidden = false; })),
+    row(saved.scanning ? "Looking for networks" : "Another network", "", "", hidden, () => { network = null; hidden = true; }));
+  if (saved.scanning) $("nets").lastChild.querySelector("input").disabled = true;
+  $("scan").disabled = saved.scanning;
+}
+
+// ---- Pairing ----
+
+function showPairing() {
+  show($("otherclock"), saved.two_clocks);
+  if (!saved.two_clocks) return;
+  const mine = !!saved.code;
+  show($("unpaired"), !saved.paired || entering);
+  show($("mine"), mine);
+  if (mine) $("code").textContent = saved.code;
+  show($("theirs"), saved.paired && !mine);
+  show($("enter"), !saved.paired || entering);
+  show($("again"), saved.paired && !entering);
+  $("again").textContent = "Link to a different clock";
+}
+$("again").onclick = () => { entering = true; showPairing(); };
+$("make").onclick = async e => {
+  if (saved.paired && !e.target.dataset.sure) { e.target.dataset.sure = 1; e.target.textContent = "This unlinks the two clocks. Make a new code"; return; }
+  try {
+    const r = await ask("new-code");
+    if (!r.ok) return errorAt("pair", r.message);
+    delete e.target.dataset.sure; e.target.textContent = "Make a code"; entering = false; $("pairbox").value = "";
+    await refresh();
+  } catch (x) { lost(); }
+};
+$("copy").onclick = () => {
+  // The newer way to copy needs a secure page, which a clock can't be.
+  const range = document.createRange(), chosen = getSelection();
+  range.selectNodeContents($("code")); chosen.removeAllRanges(); chosen.addRange(range);
+  let ok = false;
+  try { ok = document.execCommand("copy"); } catch (e) {}
+  $("copy").textContent = ok ? "Copied" : "Press and hold the code to copy it";
+  setTimeout(() => { $("copy").textContent = "Copy code"; }, 2500);
+};
+
+// ---- How it is going ----
+
+const WEATHER = {
+  "": ["good", "Weather is in"], "LOADING": ["busy", "Getting the weather"], "NO REPLY": ["bad", "The weather service isn't answering. The clock will keep trying."],
+  "KEY REFUSED": ["bad", "The weather key was refused. Check it, or wait a few hours if it is new."],
+  "CITY NOT FOUND": ["bad", "There is no weather for that city. Check the spelling."],
+  "KEY NOT SET": ["", "No weather, because there is no weather key"], "CITY NOT SET": ["", "No weather, because there is no city"],
+};
+function showProgress() {
+  if (!tried) return;
+  const steps = [], wifi = saved.wifi;
+  if (!wifi) steps.push(["good", "Saved. The clock still needs a Wi-Fi network."]);
+  else if (saved.join === "joined") {
+    steps.push(["good", "Connected to " + wifi]);
+    steps.push(saved.time_known ? ["good", "Time is set"] : ["busy", "Setting the time"]);
+    steps.push(WEATHER[saved.weather] || ["busy", "Getting the weather"]);
+    if (saved.paired) steps.push(saved.linked ? ["good", "Connected to the relay"] : saved.relay ? ["busy", "Reaching the relay"] : ["", "No relay address, so the clocks can't talk yet"]);
+  } else if (saved.join === "joining") steps.push(["busy", "Connecting to " + wifi + ". Your phone may leave the clock's Wi-Fi for a moment."]);
+  else steps.push(["bad", { password: "That password didn't work for " + wifi + ".", missing: "The clock can't find " + wifi + " nearby. The login is saved for when it can." }[saved.join] || wifi + " didn't answer. Move the clock closer, or try again."]);
+  $("steps").replaceChildren(...steps.map(([kind, text]) => { const li = document.createElement("li"); li.className = kind; li.textContent = text; return li; }));
+  show($("how"), true);
+  show($("close"), saved.join !== "joining");
+  $("save").disabled = saved.join === "joining";
+}
+let blamed = false;
+function blame() {  // say so next to the password too, and only once
+  const wrong = tried && saved.join === "password";
+  if (wrong && !blamed) errorAt("password", "That password didn't work. Check it and save again.");
+  blamed = wrong;
+}
+
+function lost() { if (++losses >= 2) show($("lost"), true); }
+async function refresh() {
+  try {
+    saved = await ask("state");
+    losses = 0;
+    show($("lost"), false);
+  } catch (e) { lost(); return false; }
+  listNetworks(); wifiPicked(); showPairing(); showProgress(); blame();
+  return true;
+}
+
+// ---- Buttons ----
+
+$("country").onchange = () => { fillZones($("country").value, phoneZone && phoneZone.rule); };
+$("zone").onchange = draw;
+$("peek").onclick = () => {
+  const on = $("password").type === "password";
+  $("password").type = on ? "text" : "password";
+  $("peek").textContent = on ? "Hide password" : "Show password";
+  $("peek").setAttribute("aria-pressed", on);
+};
+$("scan").onclick = async () => { try { await ask("scan"); await refresh(); } catch (e) { lost(); } };
+$("close").onclick = async () => {
+  try { await ask("close"); } catch (e) {}
+  finished = true;
+  show($("form"), false); show($("done"), true); show($("lost"), false);
+  scrollTo(0, 0);
+};
+$("form").onsubmit = async e => {
+  e.preventDefault();
+  errorAt();
+  const wifi = hidden ? $("wifi").value : network, password = $("password").value, found = saved.networks.find(n => n.name === wifi);
+  if (hidden && !wifi) return errorAt("wifi", "Enter the network's name, or pick one from the list.");
+  if (!hidden && wifi && found && found.locked && !password && !keepsPassword(wifi))
+    return errorAt("password", "Enter the password for " + wifi + ".");
+  const city = $("city").value.trim().replace(/,/g, " "), state = $("state").value.trim().toUpperCase(), country = $("country").value, zone = chosenZone();
+  const send = { city: city && [city, country === "US" ? state : "", country].filter(Boolean).join(",") };
+  if (saved.two_clocks) send.relay = $("relay").value.trim();
+  if (city && country === "US" && !/^[A-Z]{2}$/.test(state)) return errorAt("city", "Enter the state as two letters, such as IL.");
+  if (zone) { send.zone = zone.name; send.timezone = RULES[zone.rule]; }
+  if (wifi) send.wifi = wifi;
+  if (password && wifi) send.password = password;
+  if ($("key").value.trim()) send.key = $("key").value.trim();
+  if ($("pairbox").value.trim() && !$("enter").hidden) send.pair = $("pairbox").value.trim();
+  $("save").disabled = true;
+  try {
+    const r = await ask("save", send);
+    $("save").disabled = false;
+    if (!r.ok) return errorAt(r.field, r.message);
+    tried = true; blamed = false; entering = false;
+    if (hidden) { network = wifi; hidden = false; listed = ""; }
+    $("password").value = $("key").value = $("pairbox").value = "";
+    await refresh();
+    fillSaved();
+    $("how").scrollIntoView({ block: "center" });
+  } catch (x) {
+    $("save").disabled = false;
+    losses = 1; lost();
+  }
+};
+
+function fillSaved() { $("key").placeholder = saved.has_key ? "Saved. Leave blank to keep it" : ""; }
+
+(async () => {
+  const codes = [...new Set(zones.map(z => z.country))].map(c => [countryName(c), c]).sort((a, b) => a[0].localeCompare(b[0]));
+  $("country").replaceChildren(...codes.map(([name, c]) => new Option(name, c)));
+  if (phoneZone) { $("country").value = phoneZone.country; fillZones(phoneZone.country, phoneZone.rule); }
+  draw();
+  while (!await refresh()) await new Promise(r => setTimeout(r, 1500));
+  if (saved.wifi) network = saved.wifi;
+  $("relay").value = saved.relay;
+  fillSaved();
+  const parts = saved.city ? saved.city.split(",") : [];
+  if (parts.length) {
+    const country = parts[parts.length - 1];
+    $("city").value = parts[0];
+    if (parts.length > 2) $("state").value = parts[1];
+    if (codes.some(([, c]) => c === country)) $("country").value = country;
+    const rule = RULES.indexOf(saved.timezone), known = zones.find(z => z.name === saved.zone);
+    fillZones($("country").value, known ? known.rule : rule);
+  }
+  listed = "";
+  listNetworks(); wifiPicked();
+  addEventListener("resize", draw);
+  setInterval(draw, 5000);
+  for (;;) {
+    await new Promise(r => setTimeout(r, saved.join === "joining" || saved.scanning ? 1200 : 2500));
+    if (finished) return;
+    await refresh();
+  }
+})();
+</script>
+</body>
+</html>

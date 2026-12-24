@@ -23,3 +23,6 @@ fp-info-cache
 _autosave-*
 
 .DS_Store
+
+# Mail waiting at the relay
+relay-mail.db*
