@@ -1,5 +1,6 @@
 #include "brain.h"
 #include <algorithm>
+#include <cstdlib>
 
 void Brain::begin() {
     settings_.load(p_);
@@ -10,6 +11,7 @@ void Brain::begin() {
     alarm.last_rung_day = p_.loadInt("alarm_rung", 0);
     timer.minutes       = std::clamp((int)p_.loadInt("timer_min", 0), 0, 99);
     timer.seconds       = std::clamp((int)p_.loadInt("timer_sec", 5), 0, 59);
+    timer_end_          = p_.loadInt("timer_end", 0);
     game.high           = std::max(0, (int)p_.loadInt("game_high", 0));
     game.last           = std::max(0, (int)p_.loadInt("game_last", 0));
     clock.begin(p_);
@@ -47,6 +49,7 @@ void Brain::tick() {
         save();  // at once, so a power cut can't make it ring twice
     }
     if (timer.check(now)) timer_ringing_ = true;
+    keep_timer();
     if (ringing() == Ringing::No) {
         ring_started_ = -1;
     } else {
@@ -112,6 +115,25 @@ std::string Brain::pair_new() {
     if (!TWO_CLOCKS) return "";
     const std::string code = Pairing::make_code(p_);
     return pal.pair(p_, code, true) ? code : "";
+}
+
+// The timer survives a restart, as long as the time was known when it started
+// and is known again now. Without this, a crash would silently lose it.
+void Brain::keep_timer() {
+    const int64_t now = p_.nowMs();
+    if (!clock.known()) return;
+    const int64_t utc = clock.utc(now);
+    if (!timer_restored_) {
+        timer_restored_ = true;
+        const int64_t left = timer_end_ - utc;
+        if (timer_end_ && !timer.running()) {
+            if (left > 0 && left <= 100 * 60) timer.resume(now, left * 1000);
+            else if (left <= 0 && left > -Alarm::LATE_SECONDS) timer_ringing_ = true;  // it ran out while off
+        }
+    }
+    const int32_t end = timer.running() ? (int32_t)(utc + (timer.left(now) + 500) / 1000) : 0;
+    if (!end == !timer_end_ && std::abs(end - timer_end_) <= 2) return;
+    p_.saveInt("timer_end", timer_end_ = end);
 }
 
 std::string Brain::clock_status() {

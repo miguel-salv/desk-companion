@@ -95,6 +95,7 @@ public:
 
 private:
     void save();
+    void keep_timer();
 
     Platform &p_;
     Settings settings_;
@@ -104,4 +105,6 @@ private:
     unsigned seen_chimes_ = 0;
     int64_t save_at_ = -1, ring_started_ = -1;
     bool alarm_ringing_ = false, timer_ringing_ = false;
+    bool timer_restored_ = false;
+    int32_t timer_end_ = 0;  // when it runs out, in real time. 0 if it isn't running
 };

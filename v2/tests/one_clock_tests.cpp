@@ -48,8 +48,25 @@ static void the_clock_itself_all_works() {
     w.b.pet(); w.run(1 * SEC); CHECK(w.b.mood.now() == Feeling::Happy);
 }
 
+static void the_timer_survives_a_restart() {
+    World w; w.b.begin(); w.run(10 * SEC);
+    w.b.timer.minutes = 5; w.b.timer.seconds = 0; w.b.timer.start(w.p.ms); w.run(60 * SEC);
+    w.p.chip = w.p.utc();  // the pretend chip doesn't count by itself
+    Brain b(w.p, SCREEN_W, SCREEN_H, 160); b.begin();
+    auto run = [&](int64_t ms) { for (int64_t t = 0; t < ms; t += 500) { w.p.ms += 500; b.tick(); } };
+    run(10 * SEC); CHECK(b.timer.running());
+    run(3 * MIN + 45 * SEC); CHECK(b.ringing() == Ringing::No);
+    run(10 * SEC); CHECK(b.ringing() == Ringing::Timer);
+    b.dismiss(); run(2 * SEC);
+    w.p.chip = w.p.utc();
+    Brain c(w.p, SCREEN_W, SCREEN_H, 160); c.begin();
+    for (int i = 0; i < 60; i++) { w.p.ms += 500; c.tick(); }
+    CHECK(!c.timer.running() && c.ringing() == Ringing::No);
+}
+
 int main() {
-    const std::vector<Test> all = {T(setup_never_mentions_a_second_clock), T(an_old_link_stays_asleep), T(the_clock_itself_all_works)};
+    const std::vector<Test> all = {T(setup_never_mentions_a_second_clock), T(an_old_link_stays_asleep), T(the_clock_itself_all_works),
+                                   T(the_timer_survives_a_restart)};
     int passed = 0;
     for (const Test &t : all) {
         const int before = failures;

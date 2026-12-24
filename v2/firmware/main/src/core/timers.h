@@ -30,6 +30,7 @@ public:
         end_ = now + length();
         return running_ = true;
     }
+    void resume(int64_t now, int64_t left) { end_ = now + left; running_ = true; }  // after a restart
     void cancel() { running_ = false; }
     int64_t left(int64_t now) const { return running_ && end_ > now ? end_ - now : 0; }
     // True once, when it runs out.
