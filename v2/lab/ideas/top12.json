@@ -1,0 +1,343 @@
+[
+ {
+  "n": 1,
+  "name": "Morning Voice",
+  "category": "two-clock",
+  "pitch": "A voice note left tonight plays on the other clock right after they turn off their morning alarm.",
+  "how": "On the voice screen, a second button beside SEND says FOR THE MORNING, with a small sunrise icon. On the other clock the alarm rings exactly as it always does. Tapping to dismiss it fades the sky from night to rose, Kirby waves, and the recording plays with a moving level line and big buttons for AGAIN, KEEP and ANSWER. If they have no alarm set, it plays at their first touch after 7 AM instead. ANSWER goes straight to hold-to-talk, so a sleepy reply takes one press. The sender only ever sees DELIVERED, not when they got up.",
+  "two_clocks": "One voice note, in the existing encrypted 8,000-byte parts, marked as a morning one. The receiving clock moves it to its own file, so it doesn't use up the 20 waiting places. It arrives the evening before, so a dropped link at 7 AM doesn't matter. Late: it waits for the next morning and says which day it was recorded. Several: one plays each morning, oldest first, up to 5, after which the sender is told their morning box is full. Offline for a week: they play one a morning once it reconnects. Both at once: each just wakes to the other.",
+  "month_test": "Strong. It rides on something both people already do every day, takes ten seconds to send, and suits different hours because nobody has to be awake together. A morning with no recording is simply a normal alarm, with no empty slot shown.",
+  "hardware": "Speaker, microphone, about 55 KB of flash for each 10-second note. Riskiest: whether voice sounds clear and warm from a 1 W speaker straight after a loud alarm, with no click as the amplifier switches. The alarm must never depend on the recording being present or readable.",
+  "poses_to_draw": "Optional: Kirby just woken, sitting with a small stretch. Works with wave and idle.",
+  "build_size": "S",
+  "ids": [
+   "L01",
+   "M10"
+  ],
+  "also": [
+   {
+    "id": "M10",
+    "name": "Morning From Them",
+    "how": "On the Friend page, 'FOR THEIR MORNING' opens the normal hold-to-talk recorder. The clip waits on the other clock with nothing shown the evening before except, if they look, 'SOMETHING FOR THE MORNING'. At wake-up the ordinary alarm rings exactly as always. When they stop it, the screen brightens gently and the clip plays once, with a star rising beside the time. Tap to hear it again, or keep it as the one that plays on days when nothing new was left. If nobody left anything, stopping the alarm just stops the alarm."
+   }
+  ],
+  "folder": "morning-voice",
+  "tag": "mvoice",
+  "place": 1,
+  "score": 8.48,
+  "judges_said": [
+   "It hangs on an alarm both people already use, takes ten seconds to send, and an empty morning costs nothing; only the speaker's warmth is unproven.",
+   "Reuses the voice path that exists and arrives the night before, so only the untested microphone, amplifier and 1 W speaker stand between it and a habit people would keep.",
+   "Your voice right after the alarm is the one thing here I'd wake up hoping for, and an empty morning is just a normal alarm."
+  ]
+ },
+ {
+  "n": 2,
+  "name": "Goodnight Moon and Lantern",
+  "category": "two-clock",
+  "pitch": "One pull or tap at bedtime puts a small light in the other person's night sky until morning.",
+  "how": "From 8 PM a moon hangs at the top right of the clock page. Drag it down behind the hills and your clock goes straight to its dim night view, without waiting 90 seconds. On the other clock a small, very dim moon settles beside the time, silently and without raising the brightness. When both people have said goodnight, the two moons sit side by side with a few faint stars, so either of them glancing over at 3 AM sees it. If one hasn't, nothing marks the gap: there is no empty moon, and no time is shown. The first touch after 7 AM clears it.",
+  "two_clocks": "One small field in the replaceable status slot: the time the goodnight was said and when it ends (7 AM for the sender). Late: if it arrives before that time it appears quietly, and after that it is thrown away, since a stale goodnight means nothing. Lost: the next status carries it again. Offline for a week: the moon still works as a one-drag way to dim your own clock. Both at once: both screens show the pair. In very different time zones, one person's moon can show on the other's daytime clock.",
+  "month_test": "Strong. It has a use of its own (dim the clock now), takes one drag at a fixed moment of the day, and reaches someone already asleep without disturbing them. The risk is that it becomes automatic, but that is how a goodnight ritual works.",
+  "hardware": "Screen, touch, status slot. Riskiest: whether a small moon is visible yet not annoying at 4 percent backlight on this panel, and whether the backlight flickers that low. Only the real board can show this.",
+  "poses_to_draw": "none",
+  "build_size": "S",
+  "ids": [
+   "L02",
+   "N09"
+  ],
+  "also": [
+   {
+    "id": "N09",
+    "name": "GOODNIGHT LANTERNS",
+    "how": "From 8 PM an unlit lantern hangs at the edge of the clock page. Touch it and drag it upwards, and it lights, floats up and settles above the night clock's digits as a small ember. On the other clock a second lantern appears silently beside theirs. When both are lit, the two drift together until they hang side by side, and that is the last thing either of you sees. At 7 AM they float off the top of the screen. If only one is lit, it looks complete by itself, and nothing says the other is missing."
+   }
+  ],
+  "folder": "goodnight-light",
+  "tag": "gnight",
+  "place": 2,
+  "score": 8.1,
+  "judges_said": [
+   "One drag that also dims your own clock, at a fixed time of day, is exactly the kind of small ritual that survives a busy month.",
+   "One status field and a few still pixels, with a solo use as well; the only real doubt is how the moon looks at 4% backlight.",
+   "One drag I'd do anyway to dim the clock also says goodnight, and nothing accuses me on the nights I forget."
+  ]
+ },
+ {
+  "n": 4,
+  "name": "Say It Later",
+  "category": "app",
+  "pitch": "Record or write something now and choose when it is heard or opened: a reminder to yourself, or a parcel for the other clock that arrives early and opens on time, even at their next moonrise.",
+  "how": "Hold the big button and say 'take the bins out', up to 10 seconds. The clip becomes a bubble on a line running from now to tomorrow night. Drag it to a time, with the digits large above your finger, or tap ONE HOUR, TONIGHT or MORNING. At that moment Kirby pops up, a chime plays, and then your own voice. Tap DONE, or drag the bubble later; if nobody is there it plays once more after 10 minutes, and then waits on screen silently with its time. A bubble can repeat weekly, which suits bins and medicine.",
+  "two_clocks": "You can also send a bubble to the other clock for a chosen moment, such as 'good luck!' at 8:45 before her interview. It arrives early and shows as 'SOMETHING FOR 8:45' without revealing what it is, and she can move or refuse it. At night it stays silent like everything else.",
+  "month_test": "No typing at all, and hearing your own voice is harder to ignore than a phone banner. The sent kind is a small, real act of care that people would keep doing. It is awkward in a shared office, so it needs a 'show, don't play' switch.",
+  "hardware": "Reuses voice notes, at about 55 KB for 10 seconds, so 20 clips take about 1.1 MB of the file area. The riskiest part is that the microphone and speaker have never run on the board, including how clear a voice sounds from 1 W. It needs the internet only for sending.",
+  "poses_to_draw": "Kirby calling through cupped hands. Until then, wave.",
+  "build_size": "M",
+  "ids": [
+   "A07",
+   "L08",
+   "N04"
+  ],
+  "also": [
+   {
+    "id": "L08",
+    "name": "Not Before",
+    "how": "After making any message, tap WRAP IT. Pick TOMORROW MORNING, FRIDAY 6 PM, or a day and hour on two strips, always shown in their time. On the other clock a small parcel with a gold ribbon appears on a cloud, with OPENS FRI 6 PM on its tag, or no date at all if the sender picks SURPRISE. Poke it early and it wobbles, squeaks and stays shut. When the time comes it glows, and a finger pulls the ribbon across the screen to open it. The sender can take back a parcel that hasn't opened yet."
+   },
+   {
+    "id": "N04",
+    "name": "MOON MAIL",
+    "how": "The real moon, in its true phase, crosses the clock's sky. Hold a finger on it and it grows to fill the middle of the screen, where you pick a ready phrase or draw one small mark with a finger. It then says RISES OVER THEM 8:14 PM. On the other clock nothing appears until the moon really comes up there, and then a small warm mark sits on it. Tapping the moon opens the words, and they stay on it until the next moon mail replaces them. There is one message at a time each way, so it stays an occasional thing, unlike notes."
+   }
+  ],
+  "folder": "say-it-later",
+  "tag": "later",
+  "place": 3,
+  "score": 7.48,
+  "judges_said": [
+   "Hearing 'bins' or 'good luck' in a real voice at the right moment is useful and kind, but a drag-to-time line needs care and shared rooms will mute it.",
+   "Useful alone and caring when sent, all from existing voice parts and a scheduler; it rests on speech being clear from the 1 W speaker.",
+   "A 'good luck' that opens at the right minute feels truly thoughtful, and the self-reminder is useful alone, but the full version has a lot of controls."
+  ]
+ },
+ {
+  "n": 6,
+  "name": "Next Time",
+  "category": "app",
+  "pitch": "The next date that matters, for one or for both, with Kirby walking a little closer each day. Shared dates show in both time zones.",
+  "how": "The page shows a night path between two hills with a lit house at the far end, and Kirby stands along it according to how much time is left. Tap the house to propose something: pick CALL, VISIT or OUR DAY, then drag a day strip and an hour strip, which show your time and theirs together. The other clock shows the proposal with YES, OTHER TIME and NOT NOW. Once it is agreed, a small line such as VISIT IN 12 DAYS sits under the date on both clock pages. Calls chime once on both clocks 5 minutes before, outside quiet hours, and on the day of a visit Kirby reaches the house and the sky fills with gold stars. With nothing planned, the page is just a quiet path, with no NONE label and no nagging.",
+  "two_clocks": "A proposal or an answer, each carrying the whole plan: kind, UTC time, id and version. Late: a proposal whose time has passed shows THIS TIME HAS PASSED with a button to suggest another, and never chimes. Both at once: each sees the other's proposal, and if both say yes to different ones, both clocks keep the one with the earlier time, so they always agree. Offline for a week: an agreed date is saved on both, so it counts down and chimes without a link. A change that hasn't been delivered yet shows as NOT SENT YET.",
+  "month_test": "Strong for people who live apart, because there is nearly always a next call or visit. It also solves a dull daily problem, two time zones, so it isn't only sentimental. If they live together it is weaker and becomes a countdown for trips and birthdays.",
+  "hardware": "Screen, touch, saved settings. No new parts. Riskiest: daylight saving, since a UTC time is safe but the displayed time for the other person needs their zone's rules, not only today's offset. Send the time zone rule itself in the status.",
+  "poses_to_draw": "Optional: Kirby walking, two frames, side view. Until then he hops along using squash and idle.",
+  "build_size": "M",
+  "ids": [
+   "L03",
+   "A01"
+  ],
+  "also": [
+   {
+    "id": "A01",
+    "name": "Sleeps Until",
+    "how": "Tap a day on a month grid, then tap one of 12 little pictures (plane, cake, house, heart, ticket) or write a two-word label with your finger. No keyboard. The page shows '23 SLEEPS' in large gold digits, with a dotted path of one dot per day and Kirby standing on today's dot. It holds up to five dates, swiped through like cards, and any of them can repeat every year, with a 'TWO WEEKS TO GO' line early enough to buy a present. A small '23 SLEEPS' line can also sit under the date on the main clock. On the day, the path turns to stars and Kirby waves until he is tapped."
+   }
+  ],
+  "folder": "next-time",
+  "tag": "next",
+  "place": 5,
+  "score": 7.29,
+  "judges_said": [
+   "There is nearly always a next date worth counting to, it needs setting only now and then, and it still counts down offline.",
+   "Tiny messages, a real job for two people with a next call or visit, and only time zone rules need care; weaker if they live together.",
+   "Seeing the next visit get closer is worth a daily glance, but it goes quiet when nothing is planned."
+  ]
+ },
+ {
+  "n": 73,
+  "name": "SLOW CATCH",
+  "category": "two-clock game",
+  "pitch": "The slowest game of catch in the world: flick a comet off your screen, and it lands on theirs a while later, thrown just the way you threw it.",
+  "how": "When the comet is yours it hangs glowing in the corner of the clock page. Hold it, pull back and flick: a gentle lob, a hard straight throw or a curve. It leaves off the edge, and on their clock it comes in at the same speed and bend, bounces once and settles until they feel like throwing it back. Holding it a moment before you throw changes its colour, and its tail grows a little longer with every throw. Tap the comet to see the path of the last seven throws drawn across the sky.",
+  "two_clocks": "One tiny message per throw: throw number, speed, angle, curve and colour. While it travels, both clocks say ON ITS WAY, which is true whether that takes a second or two days. The higher throw number always wins, so there can only be one comet. If nothing is heard for 7 days, you may call it home and throw again.",
+  "month_test": "Very likely, because it is one flick, it lives on the clock page, and it says 'I was here' without needing words. It never counts drops. Some will find it too slight, but slight is why it lasts.",
+  "hardware": "Small moving area, so it should be smooth. Riskiest: telling a comet flick from a swipe between rooms; the finger must start on the comet, with a generous 60-pixel target. At night it lands silently and waits.",
+  "poses_to_draw": "none",
+  "build_size": "S",
+  "ids": [
+   "P12"
+  ],
+  "also": [],
+  "folder": "slow-catch",
+  "tag": "catch",
+  "place": 7,
+  "score": 7.29,
+  "judges_said": [
+   "One flick on the page they already look at says 'I was here' without words, and leaving it for days does no harm.",
+   "One flick, one tiny message, a small moving area and no score; only separating the throw from a room swipe needs the real touch panel.",
+   "One flick says 'I was here' with no words and no score, and it needs no explaining."
+  ]
+ },
+ {
+  "n": 50,
+  "name": "Half a Chime Each",
+  "category": "sound",
+  "pitch": "The hourly chime has four notes: two are yours, two are hers, and either of you can change your half at any time.",
+  "how": "A page shows four stars on a staff of eight heights. Two are gold and can be dragged up and down, two are pink and belong to the other person. Each star sounds as it moves, on a five-note scale so that nothing clashes. On the hour, from 8 AM to 8 PM, the clock plays the four notes softly in about two seconds, while four stars blink beside the time. When she moves one of hers, your next chime is different, and that is the only notice you get. Settings has OFF, ON THE HOUR, or JUST NOON AND SIX.",
+  "two_clocks": "The chime is one tune in two halves on both desks, played at each clock's own local hour. A change is a tiny message and the newest one wins, so there can be no conflict: each person only owns their own notes.",
+  "month_test": "Very good odds. It is heard daily with no effort, and a changed note is a small sign of life from the other person. An hourly sound at work can annoy, so it must be quiet, short and easy to switch off for the day.",
+  "hardware": "The existing sine player with a bell-like fade and a second quiet overtone. A few bytes per change. Riskiest part: whether a 1 W speaker sounds pleasant when very quiet, and whether the amplifier clicks when switched on, which would spoil a soft chime every hour.",
+  "poses_to_draw": "none",
+  "build_size": "S",
+  "ids": [
+   "M09"
+  ],
+  "also": [],
+  "folder": "chime-halves",
+  "tag": "chime",
+  "place": 4,
+  "score": 7.33,
+  "judges_said": [
+   "A changed note is a lovely sign of life heard without effort, but hourly sounds are the first thing people turn off.",
+   "Four sine notes in a row is exactly what the engine can play, in a few bytes; only quiet speaker tone and amplifier clicks need the board.",
+   "Hearing that you changed your two notes is a tiny daily hello nobody else has, if the speaker is soft and it's easy to turn off."
+  ]
+ },
+ {
+  "n": 41,
+  "name": "It Came Back",
+  "category": "two-clock",
+  "pitch": "Keep the messages you love, and weeks later one quietly turns up again on both clocks.",
+  "how": "A KEEP button joins CLOSE on notes, doodles and voice notes. Kept ones live in a small box you can flick through with a finger. About once a week, on a daytime touch, a paper star floats down the clock page; tapping it opens something kept at least 3 weeks ago with its date, such as A TUESDAY IN MARCH. Both clocks bring back the same one on the same day where they can, so it can start a conversation. SAY SOMETHING goes straight to a reply. NOT THIS ONE removes it for good on that clock, for days when a memory isn't welcome.",
+  "two_clocks": "When something is kept, a small message names it, and the sender's clock saves its own copy from the last 20 it sent. The weekly pick comes from the date and the shared pairing, so nothing needs to arrive that day. Late: one clock may not have a memory yet, so that week they show different ones and nobody notices. Offline for a week or for months: it carries on alone from its own box. Uneven use: nothing shows who kept more or who wrote it more often.",
+  "month_test": "This one starts at a month. It does almost nothing in week one and becomes the best reason to keep the clock in month six. It costs no effort beyond a tap, but it needs people to send things in the first place. The risk is demoing badly.",
+  "hardware": "Flash: 100 notes and doodles is under 600 KB, and 20 voice notes about 1.1 MB. Riskiest: running out of space over a year. Set a limit, reserve room for alarms and messages, and say THE BOX IS FULL instead of deleting quietly.",
+  "poses_to_draw": "none",
+  "build_size": "M",
+  "ids": [
+   "L09"
+  ],
+  "also": [],
+  "folder": "it-came-back",
+  "tag": "back",
+  "place": 6,
+  "score": 7.29,
+  "judges_said": [
+   "It wakes up just as other gadgets go stale and costs one tap, as long as they send things worth keeping.",
+   "A date-picked memory needs no live link and gets better every month; it only needs a storage limit and people who send things.",
+   "An old doodle floating back months later would melt me and asks nothing, though it needs weeks before it does anything."
+  ]
+ },
+ {
+  "n": 7,
+  "name": "True Sky, Two Skies",
+  "category": "ambient",
+  "pitch": "The painted sky follows the real sun, and the resting clock shows both people's skies over one landscape.",
+  "how": "After 90 s the sky splits softly down a drifting cloud bank. The left side has your sun, moon and weather, and the right side has theirs, over one unbroken line of hills. Your time stays large on top, and their time sits small above their side. If you live close together the two skies match and the seam disappears, which is the nicest state of all. Dragging the cloud bank left or right gives either sky more room, and it stays where you leave it. If their last news is old, their side goes misty and reads LAST HEARD 3 HR AGO, while the sun there keeps moving because it is calculated.",
+  "two_clocks": "Uses the time offset and weather already sent in the status slot, plus a rounded latitude and longitude (nearest degree). It needs no action from anyone and works for days while the other clock is offline.",
+  "month_test": "Strong if the two of you live in different places, since dawn over there while it is dark here never gets old. In the same city it is almost always one sky, so it is prettier but less informative.",
+  "hardware": "Same sun sums as TRUE SKY, done twice, and a few strips redrawn every 4 minutes. Rain and snow would be a handful of slow drops, with only their rows sent. Riskiest: rows are sent at full width, so weather moving on one side costs as much as both. Keep it under 5 frames a second.",
+  "poses_to_draw": "none",
+  "build_size": "M",
+  "ids": [
+   "N02",
+   "N01"
+  ],
+  "also": [
+   {
+    "id": "N01",
+    "name": "TRUE SKY",
+    "how": "The clock works out the sun's height for its own place and picks the sky colours from it: ink at night, plum then peach at dawn, dusky blue by day, rose and grape at sunset. A small sun or moon in our own pixel style travels an arc from the left edge to the right edge, passing behind the gold digits, and it is really up when it is shown up. More cloud outside means a greyer, flatter sky. Even noon stays a deep storybook blue, so gold digits and cream labels keep their contrast. Tapping the sun or moon shows one line for 5 s, such as SUNSET 4:31 PM. Nothing else needs a finger."
+   }
+  ],
+  "folder": "two-skies",
+  "tag": "skies",
+  "place": 8,
+  "score": 6.95,
+  "judges_said": [
+   "It asks nothing and changes all day; in one city it is only a prettier sky.",
+   "Lovely across cities and dull in one, and splitting the painted sky down the middle means new art layering where every changed row is sent at full width.",
+   "Asks nothing and shows me their dusk beside my afternoon, though it says much less if we live in the same city."
+  ]
+ },
+ {
+  "n": 69,
+  "name": "MEET IN THE MIDDLE",
+  "category": "two-clock game",
+  "pitch": "You each think of a word in secret, then keep looking for the word that lies between them until you both write the same one.",
+  "how": "Type any word on the clock's keyboard and tap LOCK IT IN; it turns into a closed star on your side of the sky. When both are in, the stars open: say, BEACH and TOAST. Now each of you looks for one word that joins the two, perhaps SUMMER or SAND, and locks that in. The words climb the screen as two trails that lean closer, and when you both write the same word the trails join and the pair is hung up as a small constellation you can look back through. There is no score and no limit on rounds, and SAY PASS offers three words to pick from.",
+  "two_clocks": "Each message carries the whole round so far plus your new word. It is under 500 bytes. The clock holds their word but shows only THEIR WORD IS IN until yours is locked, so nobody can peek. Late is normal: a round can take a day. If both start a new game at once, the lower game id wins on both clocks, as Star Lines does.",
+  "month_test": "The best chance of any game here. It takes ten seconds a day, needs no content from us, can't be lost, and it is really about how the other person thinks. Alone there is nothing to play, though the finished constellations are still nice to reread.",
+  "hardware": "Uses the existing keyboard, link and pixel font. Match spelling loosely: ignore capitals, spaces and a final S. Riskiest: typing on a 3.5-inch screen, eased by short words and the phone page.",
+  "poses_to_draw": "none",
+  "build_size": "S",
+  "ids": [
+   "P08"
+  ],
+  "also": [],
+  "folder": "meet-middle",
+  "tag": "middle",
+  "place": 9,
+  "score": 6.95,
+  "judges_said": [
+   "One word a day with no loser and no content to run out of is the game most likely to last; the idea itself is an old party game.",
+   "Under 500 bytes, no art and no sensors, about how the other person thinks; the rules are an old party game rather than ours.",
+   "One word a day that shows how you think, can't be lost and never runs out of content."
+  ]
+ },
+ {
+  "n": 26,
+  "name": "THE ODD STAR",
+  "category": "game",
+  "pitch": "Once a day one star somewhere on the clock's ordinary screens behaves strangely, and you find it by chance or by looking.",
+  "how": "There is no game page. Somewhere in the clock, weather, stopwatch or friend room, one background star is wrong today: it blinks in threes, creeps a few pixels an hour, hides behind a cloud when you touch nearby, or is reflected where nothing is. Tap it and it bursts and drops a small keepsake, such as an original one-line thought, a tiny pixel object or a fact about tonight's moon, onto a shelf you can open later. If you never notice, it is gone at midnight and nothing is said. About 20 kinds of oddness are combined with four rooms and any position.",
+  "two_clocks": "This is where it gets good: hold any empty patch of sky on your clock to hide a star there with a few words inside. It appears in the same place on the other clock as today's odd star, with no announcement. The sender isn't told whether it has been found unless the finder says hi.",
+  "month_test": "Strong, because it costs no time and rewards looking at a clock you look at anyway. Hidden words from your partner are the reason it survives week five. The danger is that it is too subtle and a message lies unseen, so after three days a hidden one should start to glow.",
+  "hardware": "Touch, a few hundred bytes of saved state and existing messages. Riskiest: a star has to be noticeable at desk distance on a 73 mm screen, and its tap area (at least 44 px) must not block swipes, buttons or tapping Kirby. Off at night and in the resting screen.",
+  "poses_to_draw": "none",
+  "build_size": "M",
+  "ids": [
+   "G15"
+  ],
+  "also": [],
+  "folder": "odd-star",
+  "tag": "odd",
+  "place": 10,
+  "score": 6.9,
+  "judges_said": [
+   "Finding words your partner hid in a sky you look at anyway is special and costs nothing; the hiding must not be too subtle.",
+   "A few pixels and a short message for a real private surprise; the work is keeping its tap area clear of swipes and Kirby.",
+   "Finding words you hid in my sky is exactly the kind of small sign I'd love, if I notice it at all."
+  ]
+ },
+ {
+  "n": 60,
+  "name": "WEATHER ON ITS WAY",
+  "category": "ambient",
+  "pitch": "Clouds creep in from the right hours before the rain does, so their position is the forecast.",
+  "how": "The right edge of the clock page stands for 6 hours from now, and Kirby's cloud in the middle stands for now. If rain is due at 4 PM, a dark cloud peeks in at 10 AM, drifts closer all day, and starts raining when it reaches the middle. Snow is a pale cloud, wind is bent streaks, and a clear afternoon is just empty sky. Tapping the cloud shows RAIN AROUND 4 PM and, when it is more than 10 degrees colder than now, BRING A COAT. After a day or two you read it without thinking and stop checking your phone. If the forecast is over 6 hours old the clouds go hollow and it says OLD FORECAST.",
+  "two_clocks": "none needed. A small version could ride along in the status slot, so tapping their weather shows RAIN THERE BY 6 PM.",
+  "month_test": "Among the most useful in this list, since people really do want to know about an umbrella at 8 AM. It loses trust fast if the forecast is wrong, so the wording must stay at AROUND.",
+  "hardware": "The 3-hour forecast is already downloaded every hour and then squashed into days, so this only keeps the first few entries. The cloud moves a pixel every couple of minutes. Riskiest: forecasts in 3-hour steps are coarse, so the cloud could jump when new data arrives. Glide it to the new place over a minute.",
+  "poses_to_draw": "Optional: Kirby holding an umbrella, and Kirby in a scarf",
+  "build_size": "M",
+  "ids": [
+   "N14"
+  ],
+  "also": [],
+  "folder": "weather-way",
+  "tag": "front",
+  "place": 12,
+  "score": 6.81,
+  "judges_said": [
+   "It answers the umbrella question in passing from forecast data the clock already downloads, so it earns a glance every morning.",
+   "The 3-hour data is already downloaded and a cloud moving a pixel at a time costs nothing, giving a daily answer at a glance.",
+   "A cloud creeping closer before the rain is something I'd learn to read without a manual and use daily."
+  ]
+ },
+ {
+  "n": 30,
+  "name": "Tomorrow Card",
+  "category": "app",
+  "pitch": "One card each evening sets up tomorrow's alarm with one tap, so the alarm always fits the day.",
+  "how": "From 8 PM, or on a swipe, the clock shows 'TOMORROW, THURSDAY' with the weather, anything on your dates or list, and three large buttons: USUAL 7:00, LATER and NO ALARM. LATER opens a wide dial you drag round. A change applies to tomorrow only, and the usual time comes back by itself the day after. Usual times can differ by weekday, set by dragging seven small bars up and down. If you ignore the card, the usual alarm rings, so doing nothing is always safe. An optional line reads 'RING 15 MIN EARLY IF IT SNOWS'.",
+  "two_clocks": "Optional: share 'UP AT 7:00' so the other person knows when a good-morning will land. With both shared, one tap on SAME AS YOU copies the other's moment into your own time zone.",
+  "month_test": "Probably the most reliably used idea here, because v2 has one daily alarm and real weeks aren't all the same. It's plain rather than charming, but it removes a nightly phone check. People rarely stop using a good alarm.",
+  "hardware": "Extends the alarm logic and needs only touch and saved values. The riskiest part is trust: the alarm must always keep working, so an exception for one day has to be a small, tested layer over the existing alarm. Loudness of the 1 W speaker for a heavy sleeper needs the board.",
+  "poses_to_draw": "Kirby in a nightcap, yawning. The drowsy mood can stand in.",
+  "build_size": "M",
+  "ids": [
+   "A06"
+  ],
+  "also": [],
+  "folder": "tomorrow-card",
+  "tag": "card",
+  "place": 16,
+  "score": 6.57,
+  "judges_said": [
+   "The single daily alarm is v2's real gap, and an alarm that fits the week is something people never stop using.",
+   "Plain, testable and needed every week by anyone with a changing schedule; the override just has to sit safely above the existing alarm.",
+   "Plain, but an alarm that fits tomorrow in one tap is what I'd use most, provided sharing my wake time stays off."
+  ]
+ }
+]

@@ -1,0 +1,182 @@
+#include "../audio/sound.h"
+#include "kirby.h"
+#include "next_time_glance.h"
+#include "pages.h"
+
+static lv_obj_t *date, *armed, *ampm, *status, *toggle, *ampm_tile;
+static Digits digits;
+static lv_obj_t *badge, *visitor_cloud, *left_scene[2], *snore;
+static Kirby kirby, visitor;
+static constexpr int HOME_X = (SCREEN_W - KIRBY_SIZE) / 2, VISITOR_X = 24, KIRBY_Y = 138;
+static Wheel hour_wheel, minute_wheel;
+static int hour12;
+static bool pm;
+
+ClockText clock_text(Brain &b) {
+    static const char *const days[] = {"SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"};
+    static const char *const months[] = {"JAN", "FEB", "MAR", "APR", "MAY", "JUN",
+                                         "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"};
+    struct tm t;
+    if (!b.local_time(t)) return {"--:--", " \n ", ""};
+    char time[8], day[16];
+    snprintf(time, sizeof time, "%02d:%02d", t.tm_hour % 12 ? t.tm_hour % 12 : 12, t.tm_min);
+    snprintf(day, sizeof day, "%s %s %d", days[t.tm_wday], months[t.tm_mon], t.tm_mday);
+    return {time, t.tm_hour >= 12 ? "P\nM" : "A\nM", day};
+}
+
+std::string alarm_text(const Alarm &a) {
+    char s[16];
+    snprintf(s, sizeof s, "%d:%02d %s", a.hour % 12 ? a.hour % 12 : 12, a.minute, a.hour >= 12 ? "PM" : "AM");
+    return s;
+}
+
+void clock_page_hello() { kirby.wave(); }
+
+// ---- Rain and snow, falling behind the clouds ----
+
+static constexpr int DROPS = 11, FALL_TOP = 136, FALL_BOTTOM = 262;
+static lv_obj_t *drops[DROPS];
+
+static void create_drops(lv_obj_t *page) {
+    for (int i = 0; i < DROPS; i++) {
+        drops[i] = box(page, 0, FALL_TOP, 4, 4);
+        lv_obj_set_style_bg_opa(drops[i], LV_OPA_COVER, 0);
+        show(drops[i], false);
+    }
+}
+
+static void update_drops(Brain &b) {
+    const Feeling f = b.mood.now();
+    const bool snow = f == Feeling::Cold || (b.mood.forced() < 0 && b.weather.current().sky == Sky::Snow);
+    const bool fresh = b.weather.has_now() && !b.weather.stale(b.now());
+    const bool on = f == Feeling::Cold || f == Feeling::Wet ||
+                    (b.mood.forced() < 0 && fresh && (snow || b.weather.current().sky == Sky::Rain));
+    static uint32_t last = 0;
+    static int kind = -1;
+    if (kind != (on ? 1 + snow : 0)) {
+        kind = on ? 1 + snow : 0;
+        for (int i = 0; i < DROPS; i++) {
+            show(drops[i], on);
+            lv_obj_set_size(drops[i], snow ? 4 : 2, snow ? 4 : 10);
+            lv_obj_set_style_bg_color(drops[i], snow ? COLOR_CREAM : lv_color_make(140, 170, 232), 0);
+            lv_obj_set_pos(drops[i], (int)lv_rand(8, SCREEN_W - 8), (int)lv_rand(FALL_TOP, FALL_BOTTOM));
+        }
+    }
+    if (!on || lv_tick_elaps(last) < 50) return;
+    last = lv_tick_get();
+    for (int i = 0; i < DROPS; i++) {
+        int y = lv_obj_get_y(drops[i]) + (snow ? 2 + i % 2 : 12 + i % 3 * 2), x = lv_obj_get_x(drops[i]);
+        if (y > FALL_BOTTOM) { y = FALL_TOP; x = (int)lv_rand(8, SCREEN_W - 8); }
+        lv_obj_set_pos(drops[i], x, y);
+    }
+}
+
+static void create_alarm(Brain &b, lv_obj_t *page) {
+    corner(label(page, "v CLOCK", COLOR_PINK), true, 0);
+    hour12 = b.alarm.hour % 12 ? b.alarm.hour % 12 : 12;
+    pm = b.alarm.hour >= 12;
+
+    auto changed = [&b] {
+        b.alarm.hour = hour12 % 12 + (pm ? 12 : 0);
+        lv_label_set_text(lv_obj_get_child(ampm_tile, 0), pm ? "PM" : "AM");
+        b.alarm_changed();
+    };
+    const int x = 56, y = 36, gap = 40, minute_x = x + Wheel::W + gap;
+    hour_wheel.create(page, "HOUR", x, y, &hour12, 1, 12, changed);
+    minute_wheel.create(page, "MIN", minute_x, y, &b.alarm.minute, 0, 59, changed);
+    pulse(picture(page, digit_sprite(':'), x + Wheel::W + (gap - 21) / 2, y + 48));
+    ampm_tile = button(page, "AM", minute_x + Wheel::W + 20, y + 56, 76, 80, Fill::Bronze,
+                       [changed] { pm = !pm; changed(); });
+    lv_label_set_text(lv_obj_get_child(ampm_tile, 0), pm ? "PM" : "AM");
+    toggle = button(page, "Off", 72, 250, 336, 52, Fill::Bronze, [&b] {
+        b.alarm.on = !b.alarm.on;
+        b.alarm_changed();
+    });
+}
+
+static void create(Brain &b, lv_obj_t *page, lv_obj_t *upper) {
+    create_drops(page);
+    left_scene[0] = picture(page, &cloud_small_sprite, 24, 262);
+    visitor_cloud = picture(page, &cloud_mid_sprite, VISITOR_X + 6, 256);
+    show(visitor_cloud, false);
+    picture(page, &cloud_small_sprite, 386, 256);
+    picture(page, &cloud_big_sprite, 122, 244);
+
+    const int cx = SCREEN_W / 2 - 17;  // leaves room for AM/PM
+    digits.create(page, cx, 38, "--:--");
+    ampm = label(page, " \n ", COLOR_GOLD, true);
+    lv_obj_set_style_text_line_space(ampm, 4, 0);
+    lv_obj_set_pos(ampm, cx + digits.width() / 2 + 10, 38 + DIGITS_H - 52);
+
+    left_scene[1] = picture(page, &star_sprite, 118, 212);
+    bob(left_scene[1], 212);
+    bob(picture(page, &star_sprite, 330, 212), 212);
+    kirby.create(page, HOME_X, KIRBY_Y, true, [&b] { b.pet(); if (b.pal.link.pairing().ready()) b.say_hi(); });
+    visitor.create(page, VISITOR_X, KIRBY_Y, true);
+    visitor.feel(Feeling::Happy);
+    snore = label(page, "Z Z", COLOR_CREAM);
+    lv_obj_set_pos(snore, HOME_X + KIRBY_SIZE + 4, KIRBY_Y + 8);
+    pulse(snore);
+    visitor.visible(false);
+    room_name(page, 0, "CLOCK");
+
+    date = label(page, "", COLOR_CREAM);
+    armed = label(page, "", COLOR_GOLD);
+    status = label(page, "", COLOR_CREAM);
+    corner(date, false, 0);
+    lv_obj_align(armed, LV_ALIGN_TOP_MID, 24, 10);
+    lv_obj_align(status, LV_ALIGN_TOP_RIGHT, -MARGIN, 297);
+    corner(label(page, "^ ALARM", COLOR_PINK), true, 0);
+
+    next_glance_create(b, page);
+    badge = new_badge(b, page);
+    create_alarm(b, upper);
+}
+
+static void update(Brain &b) {
+    const ClockText t = clock_text(b);
+    digits.set(t.time);
+    set_text(ampm, t.ampm);
+    set_text(date, t.date);
+    set_text(armed, b.alarm.on ? alarm_text(b.alarm) : "");
+    std::string line = b.clock_status();
+    if (line.empty()) line = b.pal.delivery(b.now());
+    const Match &m = b.pal.match;
+    if (line.empty() && m.started() && !m.board.over() && m.my_turn()) line = "YOUR TURN";
+    set_text(status, line);
+    update_badge(b, badge);
+    next_glance_update(b);
+
+    const Feeling feeling = b.mood.now();
+    static Feeling felt = Feeling::Calm;
+    if (feeling == Feeling::Excited && felt != feeling && b.display() == DisplayMode::Awake && b.ringing() == Ringing::No)
+        sound_play(Sfx::Cheer);  // someone is back at last
+    felt = feeling;
+    kirby.feel(feeling);
+    update_drops(b);
+
+    // Kirby leaves to the right and arrives from the left, as if the other
+    // clock were just next door.
+    static bool away = false, visited = false;
+    if (away != b.pal.kirby_away()) {
+        away = !away;
+        away ? kirby.travel(HOME_X, SCREEN_W) : kirby.travel(SCREEN_W, HOME_X);
+    }
+    if (visited != b.pal.visitor()) {
+        visited = !visited;
+        visited ? visitor.travel(-KIRBY_SIZE, VISITOR_X) : visitor.travel(VISITOR_X, -KIRBY_SIZE);
+        show(visitor_cloud, visited);
+        for (lv_obj_t *o : left_scene) show(o, !visited);
+    }
+    if (away && !kirby.travelling()) kirby.visible(false);
+    show(snore, feeling == Feeling::Sleepy && !away);
+    if (!visited && !visitor.travelling()) visitor.visible(false);
+
+    static int shown = -1;
+    if (shown != b.alarm.on) {
+        shown = b.alarm.on;
+        button_set(toggle, b.alarm.on ? "Armed" : "Off", b.alarm.on ? Fill::Pink : Fill::Bronze);
+    }
+}
+
+const Page clock_page = {create, update};
