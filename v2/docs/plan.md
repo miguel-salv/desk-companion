@@ -169,6 +169,25 @@ The owner chose this for the microphone, over voice commands and Kirby reacting 
 
 - Adapt the owner's existing case files to the new board, screen, speakers, light sensor and USB-C port. The front has to grow by about 22% to fit the 3.5-inch board. Sizes are in [`hardware.md`](hardware.md).
 
+## Known problems
+
+Found on 2026-12-24 while trying out new features. None of those features were kept. They are in Git, in `v2/lab` at commit `ee81377`.
+
+| Problem | How sure | Fix |
+| --- | --- | --- |
+| Alarm changes wait 1.5 seconds before saving, so a power cut then loses them | Seen in the code | Save alarm changes at once |
+| Moving the time zone back past an alarm that already rang may ring it again | Reported, not checked | Test it first |
+| The forecast page never says when its data is old | Reported, not checked | Show its age, as the weather page does |
+| A failed touch reading counts as letting go, which could cut a drag short | Reported. Needs the board | Ignore gaps under about 120 ms |
+| OpenWeatherMap calls looking up a city by name deprecated, though it works | From their docs | Store coordinates instead |
+| Falling rain redraws a lot of the clock page | Measured in the simulator | `v2/lab/weather-way` in that commit has a cheaper version |
+
+Only if the second clock comes back:
+
+- A message type from newer firmware blocks the queue for good. Fixed in `v2/lab/_base` in that commit.
+- The level bars don't move properly while recording. `voice_screen.cpp` reads the level twice, and reading resets it.
+- Reported, not checked: a crash just after a message arrives can lose it, and the second of two status updates within a second can be dropped for up to 10 minutes.
+
 ## Still to decide
 
 - **Relay (only if the second clock comes back):** a hosted MQTT broker or a small serverless service. Compare current free tiers, how each handles offline messages, and what happens if it shuts down. Step 2 uses a small Python relay on the Mac, `relay/relay.py`. The clocks connect to it by number (such as `192.168.1.5:7707`) and without TLS. A hosted one needs both name lookup and TLS adding to `firmware/main/src/device/relay_socket.cpp`.

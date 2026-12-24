@@ -1,7 +1,0 @@
-cmake_minimum_required(VERSION 3.16)
-project(lab_lvgl C)
-set(CMAKE_BUILD_TYPE RelWithDebInfo)
-file(GLOB_RECURSE SOURCES "${LVGL_SRC}/src/*.c")
-add_library(lvgl STATIC ${SOURCES})
-target_include_directories(lvgl PUBLIC "${CONF}" "${CONF}/stubs" "${LVGL_SRC}")
-target_compile_definitions(lvgl PUBLIC LV_CONF_INCLUDE_SIMPLE)
