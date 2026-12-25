@@ -3,12 +3,12 @@
 #include "kirby.h"
 #include "pages.h"
 
-static constexpr int CELL = 52, SKY_X = MARGIN, SKY_Y = 46;
-static constexpr int SIDE_X = SKY_X + StarLines::COLS * CELL + 14;
+static constexpr int CELL = 52, SKY_X = MARGIN, SKY_Y = 44;
+static constexpr int ASIDE_X = SKY_X + StarLines::COLS * CELL + 14;
 
 static Brain *brain;
 static Kirby kirby;
-static lv_obj_t *status, *sky, *twice, *us, *them, *tally, *again, *other;
+static lv_obj_t *status, *sky, *twice, *us, *them, *us_score, *them_score, *tally, *again, *other;
 static bool versus = false;  // against the other clock
 static bool waiting = false;
 
@@ -119,9 +119,9 @@ static void tapped_again() {
 
 void star_lines_create(Brain &b, lv_obj_t *page) {
     brain = &b;
-    status = label(page, "", COLOR_CREAM);
+    status = label(page, "", COLOR_CREAM, true);
     corner(status, false, 0);
-    corner(label(page, "v STAR CATCHER", COLOR_PINK), true, 0);
+    nav(page, "CATCHER", false);
 
     sky = box(page, SKY_X, SKY_Y, StarLines::COLS * CELL, StarLines::ROWS * CELL);
     lv_obj_set_style_bg_color(sky, COLOR_INK, 0);
@@ -133,15 +133,21 @@ void star_lines_create(Brain &b, lv_obj_t *page) {
 
     us = label(page, "", COLOR_GOLD);
     them = label(page, "", COLOR_PINK);
-    lv_obj_set_pos(us, SIDE_X, 50);
-    lv_obj_set_pos(them, SIDE_X, 74);
-    kirby.create(page, SIDE_X, 116, true, [&b] { b.pet(); });
+    us_score = label(page, "", COLOR_GOLD, true);
+    them_score = label(page, "", COLOR_PINK, true);
+    lv_obj_set_pos(us, ASIDE_X + 6, 51);
+    lv_obj_set_pos(them, ASIDE_X + 6, 79);
+    to_right(us_score, 48);
+    to_right(them_score, 76);
+    kirby.create(page, ASIDE_X, 112, true, [&b] { b.pet(); });
+    kirby.stay_put();
     tally = label(page, "", COLOR_CREAM);
-    lv_obj_set_style_text_line_space(tally, 6, 0);
-    lv_obj_set_pos(tally, SIDE_X, 270);
+    lv_obj_set_style_text_line_space(tally, 10, 0);
+    lv_obj_set_pos(tally, ASIDE_X + 6, 265);
 
-    again = button(page, "New game", SKY_X, 266, 152, 44, Fill::Pink, tapped_again, false);
-    other = button(page, "Vs them", SKY_X + 160, 266, 152, 44, Fill::Bronze, [] { versus = !versus; }, false);
+    again = button(page, "New game", SKY_X, 262, 152, 42, Fill::Pink, tapped_again, false);
+    other = button(page, "Vs them", SKY_X + 160, 262, 152, 42, Fill::Bronze, [] { versus = !versus; }, false);
+    for (lv_obj_t *o : {again, other}) tap_margin(o, 9);  // up to the sky, and to the edge of the screen
 }
 
 void star_lines_update(Brain &b) {
@@ -180,10 +186,13 @@ void star_lines_update(Brain &b) {
     }
 
     const std::string rival = versus ? "THEM" : "KIRBY";
-    set_text(us, "YOU " + std::to_string(ours));
-    set_text(them, rival + " " + std::to_string(theirs));
+    set_text(us, "YOU");
+    set_text(them, rival);
+    set_text(us_score, std::to_string(ours));
+    set_text(them_score, std::to_string(theirs));
     set_text(status, over ? (ours > theirs ? "YOU WON" : ours < theirs ? (versus ? "THEY WON" : "KIRBY WON") : "A TIE")
                      : versus && m.fresh() ? "TAP TO START" : can ? "YOUR TURN" : versus ? "THEIR TURN" : "KIRBY'S TURN");
+    set_color(status, over && ours > theirs ? COLOR_GOLD : COLOR_CREAM);
     set_text(tally, "WON " + std::to_string(versus ? m.won : b.solo.won) + "\nLOST " + std::to_string(versus ? m.lost : b.solo.lost));
 
     static int button_was = -1, other_was = -1;
@@ -191,7 +200,7 @@ void star_lines_update(Brain &b) {
     if (button_was != want) {
         button_was = want;
         show(again, want != 0);
-        button_set(again, want == 1 ? "New game" : want == 4 ? "Restart" : want == 2 ? "Nudge" : "Waiting", want == 3 ? Fill::Bronze : Fill::Pink);
+        button_set(again, want == 1 ? "New game" : want == 4 ? "Restart" : want == 2 ? "Nudge" : "Waiting", want >= 3 ? Fill::Bronze : Fill::Pink);
     }
     if (other_was != versus + paired * 2) {
         other_was = versus + paired * 2;

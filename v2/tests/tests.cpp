@@ -29,7 +29,7 @@ static void v1_failed_forecast_is_retried() {
 static void v1_never_shows_a_made_up_time() {
     World w; w.p.wifi_exists = false; w.b.begin(); w.run(1 * HOUR);
     CHECK(w.hhmm() == "unknown");
-    CHECK(w.b.clock_status() == "FINDING WIFI");
+    CHECK(w.b.clock_status() == "FINDING WI-FI");
     w.p.wifi_exists = true;  // Wi-Fi turns up late
     w.run(90 * SEC);
     CHECK(w.hhmm() == "09:01" || w.hhmm() == "09:00");
@@ -86,7 +86,7 @@ static void v1_wifi_stays_on_when_idle() {
 static void v1_settings_come_from_storage() {
     World w(false); w.b.begin(); w.run(1 * MIN);
     CHECK(w.p.wifi_attempts == 0);
-    CHECK(w.b.clock_status() == "WIFI NOT SET");
+    CHECK(w.b.clock_status() == "WI-FI NOT SET");
     CHECK(w.b.set_setting("wifi", "home"));
     CHECK(w.b.set_setting("timezone", "JST-9"));
     CHECK(w.b.set_setting("city", "Kyoto,JP"));
@@ -115,7 +115,7 @@ static void wifi_drop_recovers_and_time_keeps_going() {
     w.p.wifi_exists = false;
     w.run(3 * HOUR + 10 * SEC);
     CHECK(w.hhmm() == "11:01");
-    CHECK(w.b.clock_status() == "NO WIFI");
+    CHECK(w.b.clock_status() == "NO WI-FI");
     CHECK(w.b.weather.stale(w.p.ms));
     CHECK(w.b.weather_status() == "2 HR OLD" || w.b.weather_status() == "3 HR OLD");
     w.p.wifi_exists = true;
@@ -134,13 +134,39 @@ static void clock_chip_gives_the_time_without_wifi() {
 
 static void weather_errors_are_named() {
     World w; w.p.weather_status = 401; w.b.begin(); w.run(1 * MIN);
-    CHECK(w.b.weather_status() == "KEY REFUSED");
+    CHECK(w.b.weather_status() == "KEY NOT ACCEPTED");
     w.p.weather_status = 404; w.run(6 * MIN);
     CHECK(w.b.weather_status() == "CITY NOT FOUND");
     w.p.weather_status = 503; w.run(6 * MIN);
-    CHECK(w.b.weather_status() == "NO REPLY");
+    CHECK(w.b.weather_status() == "NO WEATHER YET");
     w.p.weather_status = 200; w.run(6 * MIN);
     CHECK(w.b.weather_status().empty());
+}
+
+static void weather_errors_say_what_to_do() {
+    World w; w.p.weather_status = 401; w.b.begin(); w.run(1 * MIN);
+    CHECK(w.b.weather_help().find("SETTINGS") != std::string::npos);
+    w.p.weather_status = 503; w.run(6 * MIN);
+    CHECK(w.b.weather_help().find("TRYING AGAIN") != std::string::npos);
+    w.p.weather_status = 200; w.run(6 * MIN);
+    CHECK(w.b.weather_help().empty());
+    World off; off.p.wifi_exists = false; off.b.begin(); off.run(1 * MIN);
+    CHECK(off.b.weather_status() == "NO WI-FI" && off.b.weather_help().find("ROUTER") != std::string::npos);
+}
+
+static void brightness_glides_and_never_goes_out() {
+    World w; w.b.begin(); w.run(10 * SEC);
+    CHECK(w.b.brightness() == 80);
+    w.b.timer.minutes = 0; w.b.timer.seconds = 5; w.b.timer.start(w.b.now());
+    int lowest = 100, was = w.b.brightness(), rise = 0;
+    for (int i = 0; i < 600; i++) {
+        w.run(10, 10);
+        lowest = std::min(lowest, w.b.brightness());
+        rise = std::max(rise, w.b.brightness() - was);
+        was = w.b.brightness();
+    }
+    CHECK(w.b.ringing() == Ringing::Timer && w.b.brightness() == 80);  // full again well within a second
+    CHECK(lowest > 0 && lowest < 80 && rise < 20);
 }
 
 static void bad_replies_are_refused() {
@@ -262,6 +288,33 @@ static void alarm_recovers_from_a_clock_that_was_ahead() {
     CHECK(a.check(1782907200));
 }
 
+static void alarm_follows_a_corrected_time_zone() {
+    // The zone was set an hour ahead by mistake, so 7:00 rang early. Once that is
+    // put right, 7:00 is still to come and must ring. A missed alarm is worse than an extra one.
+    World w; w.starts_at(2026, 7, 1, 6, 58); w.b.begin(); w.run(30 * SEC);
+    set_alarm(w, 7, 0);
+    CHECK(rings(w, 10 * MIN) == 1);
+    w.b.set_setting("timezone", "CST6CDT,M3.2.0,M11.1.0");
+    CHECK(rings(w, 3 * HOUR) == 1);
+}
+
+static void alarm_choices_survive_a_power_cut() {
+    World w; w.starts_at(2026, 7, 1, 6, 0); w.b.begin(); w.run(1 * SEC);
+    w.b.alarm.hour = 6; w.b.alarm.minute = 30; w.b.alarm_changed(); w.run(500);  // half a second after the wheel stops
+    w.b.alarm.on = true; w.b.alarm_switched();                                  // and no wait at all for on and off
+    CHECK(w.p.ints["alarm_hour"] == 6 && w.p.ints["alarm_min"] == 30 && w.p.ints["alarm_on"] == 1);
+}
+
+static void an_old_forecast_says_so() {
+    World w; w.b.begin(); w.run(1 * MIN);
+    CHECK(w.b.weather.has_forecast() && w.b.forecast_status().empty());
+    w.p.wifi_exists = false;
+    w.run(2 * HOUR); CHECK(w.b.forecast_status().empty());
+    w.run(2 * HOUR); CHECK(w.b.forecast_status() == "4 HR OLD");
+    w.p.wifi_exists = true;
+    w.run(10 * MIN); CHECK(w.b.forecast_status().empty());
+}
+
 // ---- Timer, stopwatch, game, saving ----
 
 static void timer_and_alarm_can_ring_together() {
@@ -345,11 +398,12 @@ int main(int argc, char **argv) {
         T(v1_wifi_stays_on_when_idle), T(v1_settings_come_from_storage),
         T(v1_weather_key_is_encrypted_in_transit),
         T(wifi_drop_recovers_and_time_keeps_going), T(clock_chip_gives_the_time_without_wifi),
-        T(weather_errors_are_named), T(bad_replies_are_refused),
+        T(weather_errors_are_named), T(weather_errors_say_what_to_do), T(brightness_glides_and_never_goes_out), T(bad_replies_are_refused),
         T(forecast_starts_tomorrow_and_rolls_over), T(changing_city_drops_old_weather),
         T(alarm_rings_once_a_day), T(alarm_wakes_the_screen_and_works_offline),
         T(alarm_set_for_a_passed_time_waits), T(alarm_survives_restarts),
         T(alarm_handles_midnight_and_clock_changes), T(alarm_works_fast_forwarded),
+        T(alarm_follows_a_corrected_time_zone), T(alarm_choices_survive_a_power_cut), T(an_old_forecast_says_so),
         T(alarm_recovers_from_a_clock_that_was_ahead), T(timer_and_alarm_can_ring_together),
         T(timer_and_stopwatch_count), T(runs_past_the_49_day_rollover),
         T(game_scores_and_ends), T(choices_are_saved_once_things_settle),

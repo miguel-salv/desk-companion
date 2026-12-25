@@ -339,10 +339,10 @@ $("copy").onclick = () => {
 // ---- How it is going ----
 
 const WEATHER = {
-  "": ["good", "Weather is in"], "LOADING": ["busy", "Getting the weather"], "NO REPLY": ["bad", "The weather service isn't answering. The clock will keep trying."],
-  "KEY REFUSED": ["bad", "The weather key was refused. Check it, or wait a few hours if it is new."],
+  "": ["good", "Weather is in"], "GETTING WEATHER": ["busy", "Getting the weather"], "NO WEATHER YET": ["bad", "The weather service isn't answering. The clock will keep trying."],
+  "KEY NOT ACCEPTED": ["bad", "The weather key was refused. Check it, or wait a few hours if it is new."],
   "CITY NOT FOUND": ["bad", "There is no weather for that city. Check the spelling."],
-  "KEY NOT SET": ["", "No weather, because there is no weather key"], "CITY NOT SET": ["", "No weather, because there is no city"],
+  "NO WEATHER KEY": ["", "No weather, because there is no weather key"], "CITY NOT SET": ["", "No weather, because there is no city"],
 };
 function showProgress() {
   if (!tried) return;

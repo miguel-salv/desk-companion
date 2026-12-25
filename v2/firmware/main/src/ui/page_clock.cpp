@@ -2,11 +2,11 @@
 #include "kirby.h"
 #include "pages.h"
 
-static lv_obj_t *date, *armed, *ampm, *status, *toggle, *ampm_tile;
+static lv_obj_t *date, *alarm_nav, *ampm, *status, *toggle, *ampm_tile;
 static Digits digits;
 static lv_obj_t *badge, *visitor_cloud, *left_scene[2], *snore;
 static Kirby kirby, visitor;
-static constexpr int HOME_X = (SCREEN_W - KIRBY_SIZE) / 2, VISITOR_X = 24, KIRBY_Y = 138;
+static constexpr int HOME_X = (SCREEN_W - KIRBY_SIZE) / 2, VISITOR_X = 24, KIRBY_Y = 138, DIGITS_Y = 40;
 static Wheel hour_wheel, minute_wheel;
 static int hour12;
 static bool pm;
@@ -18,7 +18,7 @@ ClockText clock_text(Brain &b) {
     struct tm t;
     if (!b.local_time(t)) return {"--:--", " \n ", ""};
     char time[8], day[16];
-    snprintf(time, sizeof time, "%02d:%02d", t.tm_hour % 12 ? t.tm_hour % 12 : 12, t.tm_min);
+    snprintf(time, sizeof time, "%d:%02d", t.tm_hour % 12 ? t.tm_hour % 12 : 12, t.tm_min);
     snprintf(day, sizeof day, "%s %s %d", days[t.tm_wday], months[t.tm_mon], t.tm_mday);
     return {time, t.tm_hour >= 12 ? "P\nM" : "A\nM", day};
 }
@@ -27,6 +27,28 @@ std::string alarm_text(const Alarm &a) {
     char s[16];
     snprintf(s, sizeof s, "%d:%02d %s", a.hour % 12 ? a.hour % 12 : 12, a.minute, a.hour >= 12 ? "PM" : "AM");
     return s;
+}
+
+std::string timer_text(Brain &b) {
+    if (!b.timer.running()) return "";
+    const int left = (int)((b.timer.left(b.now()) + 999) / 1000);
+    char s[16];
+    snprintf(s, sizeof s, "TIMER %d:%02d", left / 60, left % 60);
+    return s;
+}
+
+lv_obj_t *stacked_ampm(lv_obj_t *parent) {
+    lv_obj_t *l = label(parent, " \n ", COLOR_GOLD, true);
+    lv_obj_set_style_text_line_space(l, 4, 0);
+    return l;
+}
+
+void place_time(Digits &d, lv_obj_t *ampm, const std::string &time, const std::string &half, int y) {
+    const bool has_half = half != " \n ";
+    d.set(time);
+    d.centre(SCREEN_W / 2 - (has_half ? 17 : 0));
+    set_text(ampm, half);
+    lv_obj_set_pos(ampm, SCREEN_W / 2 - 17 + d.width() / 2 + 10, y + DIGITS_H - 52);
 }
 
 void clock_page_hello() { kirby.wave(); }
@@ -70,8 +92,11 @@ static void update_drops(Brain &b) {
     }
 }
 
+static constexpr int SIDE_H = (Wheel::H - BUTTON_GAP) / 2;
+
 static void create_alarm(Brain &b, lv_obj_t *page) {
-    corner(label(page, "v CLOCK", COLOR_PINK), true, 0);
+    nav(page, "CLOCK", false);
+    corner(label(page, "ALARM", COLOR_CREAM, true), false, 0);
     hour12 = b.alarm.hour % 12 ? b.alarm.hour % 12 : 12;
     pm = b.alarm.hour >= 12;
 
@@ -80,32 +105,28 @@ static void create_alarm(Brain &b, lv_obj_t *page) {
         lv_label_set_text(lv_obj_get_child(ampm_tile, 0), pm ? "PM" : "AM");
         b.alarm_changed();
     };
-    const int x = 56, y = 36, gap = 40, minute_x = x + Wheel::W + gap;
+    const int x = MARGIN, y = WHEELS_Y, gap = WHEEL_GAP, minute_x = x + Wheel::W + gap;
     hour_wheel.create(page, "HOUR", x, y, &hour12, 1, 12, changed);
     minute_wheel.create(page, "MIN", minute_x, y, &b.alarm.minute, 0, 59, changed);
-    pulse(picture(page, digit_sprite(':'), x + Wheel::W + (gap - 21) / 2, y + 48));
-    ampm_tile = button(page, "AM", minute_x + Wheel::W + 20, y + 56, 76, 80, Fill::Bronze,
-                       [changed] { pm = !pm; changed(); });
+    picture(page, digit_sprite(':'), x + Wheel::W + (gap - 21) / 2, y + Wheel::DIGITS_Y);
+    ampm_tile = button(page, "AM", SIDE_X, WHEELS_Y, SIDE_W, SIDE_H, Fill::Bronze, [changed] { pm = !pm; changed(); });
     lv_label_set_text(lv_obj_get_child(ampm_tile, 0), pm ? "PM" : "AM");
-    toggle = button(page, "Off", 72, 250, 336, 52, Fill::Bronze, [&b] {
+    toggle = button(page, "", SIDE_X, WHEELS_Y + SIDE_H + BUTTON_GAP, SIDE_W, SIDE_H, Fill::Bronze, [&b] {
         b.alarm.on = !b.alarm.on;
-        b.alarm_changed();
+        b.alarm_switched();
     });
 }
 
 static void create(Brain &b, lv_obj_t *page, lv_obj_t *upper) {
     create_drops(page);
-    left_scene[0] = picture(page, &cloud_small_sprite, 24, 262);
-    visitor_cloud = picture(page, &cloud_mid_sprite, VISITOR_X + 6, 256);
+    left_scene[0] = picture(page, &cloud_small_sprite, 24, 252);
+    visitor_cloud = picture(page, &cloud_mid_sprite, VISITOR_X + 6, 246);
     show(visitor_cloud, false);
-    picture(page, &cloud_small_sprite, 386, 256);
-    picture(page, &cloud_big_sprite, 122, 244);
+    picture(page, &cloud_small_sprite, 386, 246);
+    picture(page, &cloud_big_sprite, 122, 231);
 
-    const int cx = SCREEN_W / 2 - 17;  // leaves room for AM/PM
-    digits.create(page, cx, 38, "--:--");
-    ampm = label(page, " \n ", COLOR_GOLD, true);
-    lv_obj_set_style_text_line_space(ampm, 4, 0);
-    lv_obj_set_pos(ampm, cx + digits.width() / 2 + 10, 38 + DIGITS_H - 52);
+    digits.create(page, SCREEN_W / 2, DIGITS_Y, "--:--");
+    ampm = stacked_ampm(page);
 
     left_scene[1] = picture(page, &star_sprite, 118, 212);
     bob(left_scene[1], 212);
@@ -119,13 +140,11 @@ static void create(Brain &b, lv_obj_t *page, lv_obj_t *upper) {
     visitor.visible(false);
     room_name(page, 0, "CLOCK");
 
-    date = label(page, "", COLOR_CREAM);
-    armed = label(page, "", COLOR_GOLD);
-    status = label(page, "", COLOR_CREAM);
+    date = label(page, "", COLOR_CREAM, true);
+    status = label(page, "", COLOR_CREAM, true);
     corner(date, false, 0);
-    lv_obj_align(armed, LV_ALIGN_TOP_MID, 24, 10);
-    lv_obj_align(status, LV_ALIGN_TOP_RIGHT, -MARGIN, 297);
-    corner(label(page, "^ ALARM", COLOR_PINK), true, 0);
+    to_right(status, 290);
+    alarm_nav = nav(page, "ALARM", true);
 
     badge = new_badge(b, page);
     create_alarm(b, upper);
@@ -133,11 +152,14 @@ static void create(Brain &b, lv_obj_t *page, lv_obj_t *upper) {
 
 static void update(Brain &b) {
     const ClockText t = clock_text(b);
-    digits.set(t.time);
-    set_text(ampm, t.ampm);
-    set_text(date, t.date);
-    set_text(armed, b.alarm.on ? alarm_text(b.alarm) : "");
-    std::string line = b.clock_status();
+    place_time(digits, ampm, t.time, t.ampm, DIGITS_Y);
+    nav_set(alarm_nav, b.alarm.on ? alarm_text(b.alarm) : "ALARM", b.alarm.on);
+    // Without the time there is no date either, so that spot says why.
+    const bool known = b.clock.known();
+    set_text(date, known ? t.date : b.clock_status());
+    std::string line = timer_text(b);
+    set_color(status, line.empty() ? COLOR_CREAM : COLOR_GOLD);
+    if (line.empty() && known) line = b.clock_status();
     if (line.empty()) line = b.pal.delivery(b.now());
     const Match &m = b.pal.match;
     if (line.empty() && m.started() && !m.board.over() && m.my_turn()) line = "YOUR TURN";
@@ -166,13 +188,14 @@ static void update(Brain &b) {
         for (lv_obj_t *o : left_scene) show(o, !visited);
     }
     if (away && !kirby.travelling()) kirby.visible(false);
+    show(left_scene[1], !visited && feeling != Feeling::Lonely);  // he sits where the star was
     show(snore, feeling == Feeling::Sleepy && !away);
     if (!visited && !visitor.travelling()) visitor.visible(false);
 
     static int shown = -1;
     if (shown != b.alarm.on) {
         shown = b.alarm.on;
-        button_set(toggle, b.alarm.on ? "Armed" : "Off", b.alarm.on ? Fill::Pink : Fill::Bronze);
+        button_set(toggle, b.alarm.on ? "Alarm\non" : "Alarm\noff", b.alarm.on ? Fill::Pink : Fill::Bronze);
     }
 }
 

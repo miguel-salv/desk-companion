@@ -145,7 +145,7 @@ static void setup_reopened_and_forgotten_closes_itself() {
 static void setup_can_be_put_off() {
     Phone w;
     w.b.close_setup(); w.run(1 * HOUR);
-    CHECK(!w.b.setup.is_open() && w.b.clock_status() == "WIFI NOT SET");
+    CHECK(!w.b.setup.is_open() && w.b.clock_status() == "WI-FI NOT SET");
 }
 
 static void alarms_still_ring_during_setup() {

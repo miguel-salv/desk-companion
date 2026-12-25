@@ -6,6 +6,7 @@ static uint32_t between(uint32_t low, uint32_t high) { return lv_rand(low, high)
 static bool passed(uint32_t now, uint32_t when) { return (int32_t)(now - when) >= 0; }
 
 // How he carries himself in each mood. All pixels are on the screen.
+// The closed-eyes sprite has no smile, so it also does for feeling low.
 struct Kirby::Manner {
     int rise, float_ms;     // how far he floats up, and how long one float takes
     int sink, lean;         // sits this much lower, and this far to one side
@@ -16,15 +17,15 @@ struct Kirby::Manner {
 };
 const Kirby::Manner Kirby::manners[FEELINGS] = {
     /* Calm    */ {4, 1280, 0, 0, 0, 1, Pose::Idle, 140, 12, 22},
-    /* Sunny   */ {5, 1000, 0, 0, 0, 1, Pose::Idle, 140, 5, 9},
-    /* Windy   */ {3, 1700, 0, 0, 14, 2600, Pose::Idle, 260, 10, 16},
-    /* Wet     */ {1, 1800, 4, 0, 0, 1, Pose::Idle, 300, 3, 6},
-    /* Cold    */ {1, 1400, 3, 0, 0, 1, Pose::Idle, 200, 2, 4},
-    /* Drowsy  */ {3, 2400, 2, 0, 0, 1, Pose::Idle, 700, 8, 14},
+    /* Sunny   */ {4, 900, 0, 0, 0, 1, Pose::Idle, 140, 3, 6},
+    /* Windy   */ {1, 2600, 0, 0, 20, 3000, Pose::Idle, 260, 4, 8},
+    /* Wet     */ {0, 1800, 2, 0, 0, 1, Pose::Squash, 0, 4, 7},
+    /* Cold    */ {0, 1400, 3, 0, 0, 1, Pose::Blink, 0, 1, 3},
+    /* Drowsy  */ {2, 3000, 3, 0, 6, 6000, Pose::Blink, 0, 4, 8},
     /* Sleepy  */ {3, 4200, 4, 0, 0, 1, Pose::Blink, 0, 0, 0},
-    /* Lonely  */ {1, 3600, 6, -44, 0, 1, Pose::Idle, 600, 7, 12},
-    /* Happy   */ {6, 820, 0, 0, 5, 1640, Pose::Idle, 140, 3, 5},
-    /* Excited */ {4, 600, 0, 0, 0, 1, Pose::Idle, 140, 1, 1},
+    /* Lonely  */ {0, 3600, 4, -44, 0, 1, Pose::Blink, 0, 5, 9},
+    /* Happy   */ {4, 820, 0, 0, 6, 1800, Pose::Idle, 140, 1, 2},
+    /* Excited */ {4, 600, 0, 0, 0, 1, Pose::Idle, 140, 0, 1},
     /* Puffed  */ {0, 1000, 0, 0, 0, 1, Pose::Inhale, 0, 0, 0},
 };
 
@@ -68,7 +69,8 @@ void Kirby::feel(Feeling f) {
     feeling_ = f;
     const uint32_t now = feeling_since_ = lv_tick_get();
     const Manner &m = manners[(int)f];
-    if (!hopping_ && !travelling_) frames_ = nullptr;
+    static const Frame dip[] = {{Pose::Squash, 110}};  // a small bounce, so the change isn't a jump
+    if (!hopping_ && !travelling_) lively_ ? play(dip, 1) : (void)(frames_ = nullptr);
     if (f == Feeling::Puffed) { shiver_until_ = now + 500; hopping_ = false; frames_ = nullptr; }
     next_act_ = now + (f == Feeling::Excited || f == Feeling::Happy ? 200 : between(m.act_from * 1000, m.act_to * 1000));
 }
@@ -105,17 +107,17 @@ void Kirby::travel(int from, int to) {
 
 void Kirby::act() {
     static const Frame inhale[] = {{Pose::Inhale, 900}};
-    static const Frame yawn[]   = {{Pose::Blink, 500}, {Pose::Inhale, 1300}, {Pose::Blink, 700}};
-    static const Frame huddle[] = {{Pose::Squash, 1100}, {Pose::Blink, 300}, {Pose::Squash, 700}};
-    static const Frame sigh[]   = {{Pose::Blink, 500}, {Pose::Squash, 1000}, {Pose::Blink, 800}};
+    static const Frame yawn[]   = {{Pose::Idle, 1200}, {Pose::Blink, 400}, {Pose::Inhale, 1300}};
+    static const Frame peek[]   = {{Pose::Idle, 900}, {Pose::Blink, 200}, {Pose::Idle, 500}};  // is it still raining?
+    static const Frame sigh[]   = {{Pose::Idle, 1100}, {Pose::Blink, 400}, {Pose::Squash, 1100}};     // looks for someone
     static const Frame brace[]  = {{Pose::Blink, 1100}};
-    static const Frame squint[] = {{Pose::Blink, 900}};
+    static const Frame squint[] = {{Pose::Idle, 700}};
     switch (feeling_) {
         case Feeling::Calm:    if (between(0, 1)) wave(); else play(inhale, 1); break;
         case Feeling::Sunny:   if (between(0, 2)) hop(); else wave(); break;
         case Feeling::Windy:   play(brace, 1); break;
-        case Feeling::Wet:     play(huddle, 3); break;
-        case Feeling::Cold:    play(squint, 1); shiver_until_ = lv_tick_get() + 900; break;
+        case Feeling::Wet:     play(peek, 3); break;
+        case Feeling::Cold:    if (!between(0, 2)) play(squint, 1); shiver_until_ = lv_tick_get() + 900; break;
         case Feeling::Drowsy:  play(yawn, 3); break;
         case Feeling::Lonely:  play(sigh, 3); break;
         case Feeling::Happy:   if (between(0, 1)) hop(); else wave(); break;
@@ -176,10 +178,10 @@ void Kirby::tick() {
         const float ease = LV_MIN(1.0f, dt / 500);
         rise_ += (m.rise - rise_) * ease;
         sink_ += (m.sink - sink_) * ease;
-        lean_ += (m.lean - lean_) * ease;
+        lean_ += ((still_ ? 0 : m.lean) - lean_) * ease;
         up -= sink_;
         if (!travelling_) {
-            float x = home_ + lean_ + m.sway * sinf((now - feeling_since_) / (float)m.sway_ms * 6.2832f);
+            float x = home_ + lean_ + (still_ ? 0 : m.sway) * sinf((now - feeling_since_) / (float)m.sway_ms * 6.2832f);
             if (!passed(now, shiver_until_)) x += now / 45 % 2 ? 2 : -2;
             set_x((int)lroundf(x));
         }

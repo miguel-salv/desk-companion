@@ -31,9 +31,7 @@ public:
     void touched() { last_touch_ = p_.nowMs(); mood.touched(last_touch_); }
     void pet() { mood.petted(p_.nowMs()); }  // Kirby was tapped
     DisplayMode display() const { return display_; }
-    int brightness() const {
-        return DisplayPolicy::brightness(display_, night_ && ringing() == Ringing::No, mood.now() == Feeling::Lonely);
-    }
+    int brightness() const { return (int)level_; }  // percent. Glides to a new level
 
     // The alarm goes first if the timer runs out at the same time.
     Ringing ringing() const {
@@ -42,7 +40,8 @@ public:
     void dismiss();
     static constexpr int64_t RING_LIMIT_MS = 30 * 60 * 1000;  // then give up: nobody is home
 
-    void alarm_changed();                  // call after editing alarm
+    void alarm_changed();                  // call after editing alarm. Saved once the wheels stop
+    void alarm_switched();                 // the same, for on and off. Saved at once
     void save_soon() { save_at_ = p_.nowMs() + 1500; }
 
     // Change one setting by name and act on it straight away.
@@ -53,6 +52,8 @@ public:
     // Short messages for the corner of the screen. Empty when all is well.
     std::string clock_status();
     std::string weather_status();
+    std::string weather_help();  // a second line for weather_status(): what to do about it
+    std::string forecast_status();
 
     WifiLink wifi;
     ClockKeeper clock;
@@ -96,11 +97,15 @@ public:
 private:
     void save();
     void keep_timer();
+    void glide(int64_t now);
 
     Platform &p_;
     Settings settings_;
     DisplayMode display_ = DisplayMode::Awake;
     bool quiet_ = true, night_ = false;
+    float level_ = -1;  // brightness, on its way to where it should be
+    int64_t glided_at_ = 0;
+    Ringing was_ringing_ = Ringing::No;
     int64_t last_touch_ = 0, last_news_ = -DisplayPolicy::IDLE_MS;
     unsigned seen_chimes_ = 0;
     int64_t save_at_ = -1, ring_started_ = -1;

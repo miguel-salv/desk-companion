@@ -1,6 +1,7 @@
 #include "ui.h"
 #include <cstdlib>
 #include "../audio/sound.h"
+#include "kirby.h"
 #include "letters.h"
 #include "pages.h"
 #include "setup_screen.h"
@@ -18,8 +19,8 @@ static lv_indev_t *finger;
 static int room = 0;
 static bool up = false;
 
-static struct { lv_obj_t *box, *ampm, *date, *alarm; Digits digits; } night;
-static struct { lv_obj_t *box, *title; Digits digits; lv_obj_t *ampm; } ring;
+static struct { lv_obj_t *box, *ampm, *date, *alarm, *timer; Digits digits; } night;
+static struct { lv_obj_t *box, *title, *what, *ampm, *stop; Digits digits; Kirby kirby; } ring;
 
 static struct {
     bool down = false, ignore = false, was_letter = false;
@@ -30,18 +31,18 @@ static struct {
 // ---- Shared by the pages ----
 
 void corner(lv_obj_t *l, bool right, int line) {
-    lv_obj_align(l, right ? LV_ALIGN_TOP_RIGHT : LV_ALIGN_TOP_LEFT, right ? -MARGIN : MARGIN, 10 + line * 22);
+    lv_obj_align(l, right ? LV_ALIGN_TOP_RIGHT : LV_ALIGN_TOP_LEFT, right ? -MARGIN : MARGIN, MARGIN + line * 22);
 }
 
 void room_name(lv_obj_t *page, int active, const char *name) {
     for (int i = 0; i < ROOMS; i++) {
-        lv_obj_t *dot = box(page, 16 + i * 16, 299, 10, 10);
+        lv_obj_t *dot = box(page, MARGIN + i * 16, BOTTOM_Y + 2, 10, 10);
         lv_obj_set_style_border_color(dot, COLOR_GOLD, 0);
         lv_obj_set_style_border_width(dot, 2, 0);
         lv_obj_set_style_bg_color(dot, COLOR_GOLD, 0);
         lv_obj_set_style_bg_opa(dot, i == active ? LV_OPA_COVER : LV_OPA_TRANSP, 0);
     }
-    lv_obj_set_pos(label(page, name, COLOR_CREAM), 22 + ROOMS * 16, 297);
+    lv_obj_set_pos(label(page, name, COLOR_CREAM), MARGIN + 6 + ROOMS * 16, BOTTOM_Y);
 }
 
 // ---- Moving around ----
@@ -168,13 +169,6 @@ lv_obj_t *cover() {
     return c;
 }
 
-static lv_obj_t *stacked_ampm(lv_obj_t *parent, const Digits &d, int cx, int y) {
-    lv_obj_t *l = label(parent, " \n ", COLOR_GOLD, true);
-    lv_obj_set_style_text_line_space(l, 4, 0);
-    lv_obj_set_pos(l, cx + d.width() / 2 + 10, y + DIGITS_H - 52);
-    return l;
-}
-
 static lv_obj_t *banner, *banner_text;
 
 static void create_banner() {
@@ -201,25 +195,32 @@ static void update_banner() {
     if (hi) clock_page_hello();
 }
 
+static constexpr int NIGHT_Y = 100, RING_Y = 44, RING_X = 184, RING_W = SCREEN_W - MARGIN - RING_X;
+
 static void create_covers() {
-    const int cx = SCREEN_W / 2 - 17;
     night.box = cover();
     lv_obj_set_style_bg_color(night.box, lv_color_black(), 0);
-    night.digits.create(night.box, cx, 104, "--:--");
-    night.ampm = stacked_ampm(night.box, night.digits, cx, 104);
-    night.date = label(night.box, "", COLOR_CREAM);
-    night.alarm = label(night.box, "", COLOR_GOLD);
-    lv_obj_align(night.date, LV_ALIGN_TOP_MID, 0, 72);
-    lv_obj_align(night.alarm, LV_ALIGN_TOP_MID, 0, 220);
+    night.digits.create(night.box, SCREEN_W / 2, NIGHT_Y, "--:--");
+    night.ampm = stacked_ampm(night.box);
+    night.date = centred(label(night.box, "", COLOR_CREAM, true), NIGHT_Y - 42);
+    night.alarm = centred(label(night.box, "", COLOR_GOLD, true), NIGHT_Y + DIGITS_H + 18);
+    night.timer = centred(label(night.box, "", COLOR_GOLD, true), NIGHT_Y + DIGITS_H + 54);
 
     ring.box = cover();
     lv_obj_set_style_bg_color(ring.box, COLOR_INK, 0);
     picture(ring.box, sky_sprite(0), 0, 0);
-    ring.title = label(ring.box, "", COLOR_GOLD, true);
-    pulse(ring.title);
-    ring.digits.create(ring.box, cx, 78, "00:00");
-    ring.ampm = stacked_ampm(ring.box, ring.digits, cx, 78);
-    button(ring.box, "Dismiss", 100, 214, 280, 64, Fill::Red, [] { brain->dismiss(); });
+    ring.title = centred(label(ring.box, "", COLOR_GOLD, true), MARGIN);
+    ring.digits.create(ring.box, SCREEN_W / 2, RING_Y, "0:00");
+    ring.ampm = stacked_ampm(ring.box);
+    picture(ring.box, &cloud_mid_sprite, 24, 264);
+    ring.kirby.create(ring.box, 22, 158, true);
+    ring.kirby.feel(Feeling::Excited);
+    ring.what = label(ring.box, "", COLOR_CREAM, true);
+    lv_obj_align(ring.what, LV_ALIGN_TOP_MID, RING_X + RING_W / 2 - SCREEN_W / 2 + 4, 158);
+    ring.stop = button(ring.box, "Stop", RING_X, 194, RING_W, 84, Fill::Gold, [] {
+        brain->dismiss();
+        if (brain->ringing() == Ringing::No && room == 0) clock_page_hello();
+    });
 }
 
 static void update_covers() {
@@ -234,10 +235,10 @@ static void update_covers() {
     }
     if (mode == DisplayMode::Night) {
         const ClockText t = clock_text(*brain);
-        night.digits.set(t.time);
-        set_text(night.ampm, t.ampm);
+        place_time(night.digits, night.ampm, t.time, t.ampm, NIGHT_Y);
         set_text(night.date, t.date);
         set_text(night.alarm, brain->alarm.on ? "ALARM " + alarm_text(brain->alarm) : "");
+        set_text(night.timer, timer_text(*brain));
     }
 
     static Ringing seen_ring = Ringing::No;
@@ -249,16 +250,16 @@ static void update_covers() {
     const bool playing = brain->game.state == StarCatch::State::Playing;
     sound_loop(now != Ringing::No ? Tune::Alarm : playing ? Tune::Game : Tune::None);
     if (now == Ringing::No) return;
-    char s[8];
+    char s[24];
     const bool alarm = now == Ringing::Alarm;
     const int h = brain->alarm.hour;
-    if (alarm) snprintf(s, sizeof s, "%02d:%02d", h % 12 ? h % 12 : 12, brain->alarm.minute);
-    else snprintf(s, sizeof s, "%02d:%02d", brain->timer.minutes, brain->timer.seconds);
-    ring.digits.set(s);
-    ring.digits.centre(SCREEN_W / 2 - (alarm ? 17 : 0));  // leaves room for AM/PM
+    // A timer has nothing left, so it shows that, and says how long it was below.
+    if (alarm) snprintf(s, sizeof s, "%d:%02d", h % 12 ? h % 12 : 12, brain->alarm.minute);
+    place_time(ring.digits, ring.ampm, alarm ? s : "0:00", !alarm ? " \n " : h >= 12 ? "P\nM" : "A\nM", RING_Y);
+    snprintf(s, sizeof s, "%d:%02d TIMER", brain->timer.minutes, brain->timer.seconds);
+    set_text(ring.what, alarm ? "" : s);
+    lv_obj_set_y(ring.stop, alarm ? 178 : 194);  // level with Kirby, or below how long it was
     set_text(ring.title, alarm ? "ALARM" : "TIME UP");
-    set_text(ring.ampm, !alarm ? " \n " : h >= 12 ? "P\nM" : "A\nM");
-    lv_obj_align(ring.title, LV_ALIGN_TOP_MID, 0, 28);
 }
 
 // ---- Setup and loop ----

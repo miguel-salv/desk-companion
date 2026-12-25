@@ -151,6 +151,17 @@ The owner chose this for the microphone, over voice commands and Kirby reacting 
 - **Sending:** a note goes as up to 7 messages of 8,000 bytes, saved all together or not at all. Nothing shows on the other clock until every part has arrived. About 8 long ones can wait at once.
 - **Board sound** is now written, in `firmware/main/src/device/board_audio.cpp`, for the speaker and the microphone. It has never run.
 
+### 4c. One look for every screen (built 2026-12-24, waiting for the owner to look)
+
+- **Sizes:** nearly everything you tap is at least 9 mm (`TAP` in `ui/widgets.h`), counting a margin around some buttons. Star Lines spots are 8 mm, because bigger ones don't fit beside Kirby.
+- **Button colours:** pink does the main thing or is on, gold stops something, bronze is everything else, red only erases.
+- **The corner hint** (arrow and pink text) says which way to swipe for the page above or below. A tap works too, but it is deliberately not drawn as a button.
+- **Spacing:** 12 pixels from what you see to the left and right edges, and about the same at the top and bottom. 16 between buttons. The fonts leave a gap after each letter, so use `centred` and `to_right`, which allow for it.
+- **A running timer** shows its time left on the clock and the night clock.
+- **Softer changes** use the backlight, which costs no drawing. See `Brain::glide`.
+- **Weather messages** are also looked up by name in `web/setup.html`. Change both, then run `tools/gen_page.py`.
+- **Moods** rest in different sprites. Closed eyes have no smile, so lonely, cold and drowsy use them.
+
 ### 5. Try it on real hardware
 
 - Run it on the board chosen in step 0 before designing a custom one. Measure frame rate, free memory and Wi-Fi reliability over at least a day. Watch memory: the firmware leaves about 268 KB of fast memory before Wi-Fi starts, since the screen's own memory moved to the PSRAM in step 3. Check that this didn't slow the screen.
@@ -175,12 +186,13 @@ Found on 2026-12-24 while trying out new features. None of those features were k
 
 | Problem | How sure | Fix |
 | --- | --- | --- |
-| Alarm changes wait 1.5 seconds before saving, so a power cut then loses them | Seen in the code | Save alarm changes at once |
-| Moving the time zone back past an alarm that already rang may ring it again | Reported, not checked | Test it first |
-| The forecast page never says when its data is old | Reported, not checked | Show its age, as the weather page does |
 | A failed touch reading counts as letting go, which could cut a drag short | Reported. Needs the board | Ignore gaps under about 120 ms |
 | OpenWeatherMap calls looking up a city by name deprecated, though it works | From their docs | Store coordinates instead |
 | Falling rain redraws a lot of the clock page | Measured in the simulator | `v2/lab/weather-way` in that commit has a cheaper version |
+
+Fixed on 2026-12-24: alarm changes are saved at once (on and off) or 0.3 seconds after the wheels stop, and an old forecast shows its age after 3 hours.
+
+**Not a bug:** after the time zone is moved back, an alarm that already rang can ring again that day. That is on purpose. If the zone was wrong and it rang an hour early, it still has to ring at the right time.
 
 Only if the second clock comes back:
 

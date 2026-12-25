@@ -14,6 +14,7 @@ public:
     void hop();
     void set_x(int x) { lv_obj_set_x(img_, x); }
     void travel(int from, int to);  // hops along
+    void stay_put() { still_ = true; }  // there is something beside him: no leaning or swaying
     void visible(bool yes) { travelling_ = false; show(img_, yes); }
     bool travelling() const { return travelling_; }
 
@@ -28,7 +29,7 @@ private:
 
     lv_obj_t *img_ = nullptr;
     int y_ = 0, home_ = 0;
-    bool lively_ = false;
+    bool lively_ = false, still_ = false;
     Feeling feeling_ = Feeling::Calm;
     const Frame *frames_ = nullptr;
     int count_ = 0, at_ = 0;

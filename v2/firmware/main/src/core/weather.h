@@ -37,6 +37,8 @@ public:
     const WeatherNow &current() const { return now_; }
     int64_t age_ms(int64_t now) const { return has_now() ? now - current_.ok_at : -1; }
     bool stale(int64_t now) const { return has_now() && age_ms(now) > STALE_MS; }
+    int64_t forecast_age_ms(int64_t now) const { return has_forecast() ? now - forecast_.ok_at : -1; }
+    bool forecast_stale(int64_t now) const { return forecast_age_ms(now) > FORECAST_STALE_MS; }
     WeatherError error() const { return current_.error; }
 
     // Days after today, oldest first. Old days drop off even without new data.
@@ -48,6 +50,7 @@ public:
     static constexpr int64_t REFRESH_MS          = 10 * 60 * 1000;
     static constexpr int64_t FORECAST_REFRESH_MS = 60 * 60 * 1000;
     static constexpr int64_t STALE_MS            = 45 * 60 * 1000;
+    static constexpr int64_t FORECAST_STALE_MS   = 3 * 60 * 60 * 1000;
 
 private:
     struct Feed {

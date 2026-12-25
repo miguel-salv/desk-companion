@@ -14,6 +14,10 @@ public:
     static constexpr int     NIGHT_START = 21;  // 9 PM
     static constexpr int     NIGHT_END   = 7;   // 7 AM
 
+    // A change of brightness takes this long from end to end. When something starts
+    // or stops ringing the screen dips first, so that the cut isn't a flash.
+    static constexpr int GLIDE_MS = 350, DIP = 12;
+
     static bool night(int hour) { return hour >= NIGHT_START || (hour >= 0 && hour < NIGHT_END); }
 
     // hour is the local hour, or -1 if the time isn't known yet.

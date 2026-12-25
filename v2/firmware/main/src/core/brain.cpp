@@ -75,7 +75,22 @@ void Brain::tick() {
     mood.tick(now, hour, weather.has_now() && !weather.stale(now) ? &sky : nullptr);
     display_ = DisplayPolicy::choose(now - std::max(last_touch_, last_news_), ringing() != Ringing::No, hour);
 
+    glide(now);
+
     if (save_at_ >= 0 && now >= save_at_) save();
+}
+
+// Changes only the backlight, so it costs no drawing.
+void Brain::glide(int64_t now) {
+    const float want = (float)DisplayPolicy::brightness(display_, night_ && ringing() == Ringing::No, mood.now() == Feeling::Lonely);
+    if (level_ < 0) level_ = want;  // just switched on
+    if (was_ringing_ != ringing()) {
+        was_ringing_ = ringing();
+        level_ = std::min(level_, (float)DisplayPolicy::DIP);
+    }
+    const float most = 100.0f * (float)(now - glided_at_) / DisplayPolicy::GLIDE_MS;
+    glided_at_ = now;
+    level_ = std::clamp(want, level_ - most, level_ + most);
 }
 
 void Brain::dismiss() {
@@ -86,7 +101,12 @@ void Brain::dismiss() {
 
 void Brain::alarm_changed() {
     alarm.changed(clock.known() ? clock.utc(p_.nowMs()) : 0);
-    save_soon();
+    save_at_ = p_.nowMs() + 300;  // sooner than the rest: a power cut mustn't lose an alarm
+}
+
+void Brain::alarm_switched() {
+    alarm_changed();
+    save();
 }
 
 bool Brain::set_setting(const std::string &name, const std::string &value) {
@@ -138,33 +158,54 @@ void Brain::keep_timer() {
 
 std::string Brain::clock_status() {
     switch (wifi.state()) {
-        case WifiLink::State::NotSet: return "WIFI NOT SET";
+        case WifiLink::State::NotSet: return "WI-FI NOT SET";
         case WifiLink::State::Online: return clock.known() ? "" : "SETTING TIME";
-        default: return clock.known() ? "NO WIFI" : "FINDING WIFI";
+        default: return clock.known() ? "NO WI-FI" : "FINDING WI-FI";
     }
+}
+
+static std::string how_old(int64_t ms) {
+    const int64_t minutes = ms / 60000;
+    return minutes < 120 ? std::to_string(minutes) + " MIN OLD" : std::to_string(minutes / 60) + " HR OLD";
+}
+
+std::string Brain::forecast_status() {
+    const int64_t now = p_.nowMs();
+    return weather.forecast_stale(now) ? how_old(weather.forecast_age_ms(now)) : "";
 }
 
 std::string Brain::weather_status() {
     const int64_t now = p_.nowMs();
     if (weather.has_now()) {
         if (!weather.stale(now)) return "";
-        const int64_t minutes = weather.age_ms(now) / 60000;
-        if (minutes < 120) return std::to_string(minutes) + " MIN OLD";
-        return std::to_string(minutes / 60) + " HR OLD";
+        return how_old(weather.age_ms(now));
     }
-    if (wifi.state() == WifiLink::State::NotSet) return "WIFI NOT SET";
+    if (wifi.state() == WifiLink::State::NotSet) return "WI-FI NOT SET";
     if (settings_.city.empty()) return "CITY NOT SET";
-    if (settings_.weather_key.empty()) return "KEY NOT SET";
+    if (settings_.weather_key.empty()) return "NO WEATHER KEY";
     switch (weather.error()) {
-        case WeatherError::BadKey:     return "KEY REFUSED";
+        case WeatherError::BadKey:     return "KEY NOT ACCEPTED";
         case WeatherError::NoSuchCity: return "CITY NOT FOUND";
         case WeatherError::NoReply:
         case WeatherError::BadReply:
-            if (wifi.online()) return "NO REPLY";
+            if (wifi.online()) return "NO WEATHER YET";
             break;
         case WeatherError::None: break;
     }
-    return wifi.online() ? "LOADING" : "NO WIFI";
+    return wifi.online() ? "GETTING WEATHER" : "NO WI-FI";
+}
+
+std::string Brain::weather_help() {
+    if (weather.has_now()) return "";
+    if (wifi.state() == WifiLink::State::NotSet || settings_.city.empty() || settings_.weather_key.empty()) return "ADD IT IN SETTINGS";
+    switch (weather.error()) {
+        case WeatherError::BadKey: case WeatherError::NoSuchCity: return "CHANGE IT IN SETTINGS";
+        case WeatherError::NoReply: case WeatherError::BadReply:
+            if (wifi.online()) return "THE SERVICE ISN'T ANSWERING.\nTRYING AGAIN SOON.";
+            break;
+        case WeatherError::None: break;
+    }
+    return wifi.online() ? "" : "TRYING AGAIN BY ITSELF.\nIS THE ROUTER ON?";
 }
 
 bool Brain::play_match(int spot) {

@@ -56,7 +56,7 @@ Drag with the mouse like a finger, or use the keyboard.
 | Do this | To |
 | --- | --- |
 | Drag or press left / right | Change app |
-| Drag or press up / down | Open the alarm, forecast or timer |
+| Drag or press up / down, or tap the top right corner | Open the alarm, forecast, timer or Star Lines, and come back |
 | 1 to 5 | Jump to clock, weather, stopwatch, game, settings |
 | Q or Esc | Quit |
 
