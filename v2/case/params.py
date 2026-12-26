@@ -41,6 +41,7 @@ HEADER = (-20.7, 21.0, 20.9, 26.1)               # [PHOTO]
 SD_SLOT = (17.1, 33.6, -26.6, -12.0)             # [PHOTO]
 ANTENNA = (36.7, 38.7, -4.0, 4.0)                # [PHOTO]
 MIC = (-36.9, 17.2)            # [PHOTO] microphone's sound hole. It faces the back of the case
+MIC_PATH = (-1.2, 1.2, -1.8, 2.4)                # [PICK] space kept open behind it: u0, u1, w0, w1 from MIC
 RTC_SOCKET = (-33.3, -28.9, 20.8, 25.6)          # [PHOTO] clock battery socket
 HEADER_PLUG = 15.0             # [GUESS] room behind the header for jumper plugs
 
@@ -48,6 +49,9 @@ HEADER_PLUG = 15.0             # [GUESS] room behind the header for jumper plugs
 SCREW_CLEAR, SCREW_PILOT = 2.4, 1.6              # [PICK] M2 through hole, M2 into plastic
 POST_R, POST_W = 3.0, 35.4                       # [PICK] printed posts, above and below the glass
 STRAP_W, STRAP_T = 7.0, 3.0                      # [PICK]
+NOTCH_CLEAR = 1.2              # [PICK] left bracket's gap to the microphone and battery socket. Covers the [PHOTO] error
+ARM_W = 4.0                    # [PICK] left bracket's arm around the outside of the microphone
+SCREW_RING = 4.0               # [PICK] plastic kept around the left bracket's upper board screw, across. The board's post is there too
 
 # ---- USB-C cable ----
 USB_SLOT_W, USB_SLOT_H = 16.0, 10.0              # [PICK] opening, with about 1.8 to spare each way around the plug

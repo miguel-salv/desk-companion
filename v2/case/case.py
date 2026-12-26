@@ -247,10 +247,9 @@ def main():
     print("ASSEMBLY")
     # The board slides in from the back with the brackets on it, before the speaker holder goes in.
     path = ft.plate(GLASS_W, GLASS_H, GLASS_R, GLASS_Y, BODY_D + 1); test("board sliding in / Body", path, P["Body"])
-    for s in (-1, 1):
-        x = s * HOLES_W / 2
-        q = box(x - STRAP_W / 2, x + STRAP_W / 2, STRAP_Y, BODY_D + 1, GLASS_Z - POST_W - 2.7, GLASS_Z + POST_W + 2.7)
-        test("bracket sliding in / Body", q, P["Body"])
+    for n in ("Left bracket", "Right bracket"):
+        lo, hi = size(P[n])
+        test(f"{n} sliding in / Body", box(lo[0], hi[0], STRAP_Y, BODY_D + 1, lo[2], hi[2]), P["Body"])
     # The back hooks in at the top, then swings shut.
     piv = Vector((0, LIP_Y, BODY_H - WALL - LID_LIP[2]))
     for deg in (0, .5, 1, 2, 4, 7, 10):

@@ -116,13 +116,24 @@ def make_front():
 
 def make_bracket(side=-1):
     x, e = side * HOLES_W / 2, POST_W + 2.7
-    a = box(x - STRAP_W / 2, x + STRAP_W / 2, STRAP_Y, STRAP_Y + STRAP_T, GLASS_Z - e, GLASS_Z + e)
-    edge = x + side * STRAP_W / 2                       # notch the outer edge, so the USB plug clears it
-    n0, n1 = sorted((edge + side, edge - side * 3))
-    cut = [box(n0, n1, STRAP_Y - 1, STRAP_Y + STRAP_T + 1, GLASS_Z - 9, GLASS_Z + 9)]
-    if side < 0:                                        # left one only: clear the microphone and the clock battery socket
-        cut += [box(edge - 1, MIC[0] + 1.4, STRAP_Y - 1, STRAP_Y + STRAP_T + 1, GLASS_Z + 8, GLASS_Z + MIC[1] + 2.8),
-                box(RTC_SOCKET[0] - .5, x + STRAP_W, STRAP_Y - 1, STRAP_Y + STRAP_T + 1, GLASS_Z + RTC_SOCKET[2] - .3, GLASS_Z + RTC_SOCKET[3] + 1)]
+    y0, y1 = STRAP_Y - 1, STRAP_Y + STRAP_T + 1         # cuts go right through
+    edge = x + side * STRAP_W / 2                       # outer edge, notched so the USB plug clears it
+    if side > 0:
+        a = box(x - STRAP_W / 2, x + STRAP_W / 2, STRAP_Y, STRAP_Y + STRAP_T, GLASS_Z - e, GLASS_Z + e)
+        cut = [box(edge - 3, edge + 1, y0, y1, GLASS_Z - 9, GLASS_Z + 9)]
+    else:
+        # The microphone and battery notches meet, and would cut a straight strap in two. So an arm goes around the outside of the microphone.
+        g, inner = NOTCH_CLEAR, x + STRAP_W / 2
+        m0, m1, mic = MIC[1] + MIC_PATH[2] - g, MIC[1] + MIC_PATH[3] + g, MIC[0] + MIC_PATH[0] - g   # microphone notch: bottom, top, outer side
+        out, top = mic - ARM_W, m1 + 1.7                # the arm's outer edge, and where it starts to slope back
+        ring = [(edge, -e), (inner, -e), (inner, e), (edge, e), (edge, top + edge - out), (out, top),
+                (out, 9), (edge + 3, 9), (edge + 3, -9), (edge, -9)]
+        slab = lambda pts, a, b: loft("slab", [(u, a, GLASS_Z + w) for u, w in pts], [(u, b, GLASS_Z + w) for u, w in pts])
+        a = slab(ring, STRAP_Y, STRAP_Y + STRAP_T)
+        mu, mw = (mic + inner + 1) / 2, (m0 + m1) / 2
+        socket = box(RTC_SOCKET[0] - g, inner + 1, y0, y1, GLASS_Z + RTC_SOCKET[2] - g, GLASS_Z + RTC_SOCKET[3] + g)
+        boolean(socket, [cyl((x, y0 - 1, GLASS_Z + HOLES_H / 2), "y", SCREW_RING / 2, STRAP_T + 4)], "DIFFERENCE")
+        cut = [slab([(mu + p, mw + q) for p, q in rrect(inner + 1 - mic, m1 - m0, .8)], y0, y1), socket]
     cut += [cyl((x, STRAP_Y - 1, GLASS_Z + z), "y", SCREW_CLEAR / 2, STRAP_T + 2)
             for z in (-POST_W, -HOLES_H / 2, HOLES_H / 2, POST_W)]
     a = boolean(a, cut, "DIFFERENCE"); a.name = "Left bracket" if side < 0 else "Right bracket"
@@ -136,7 +147,7 @@ def board_dummy():
              "LCD": b(*LCD, GLASS_T, LCD_BACK), "PCB": b(*PCB, LCD_BACK, PCB_BACK),
              "USB socket": b(USB_MOUTH_U, USB_MOUTH_U + 8.2, -4.4, 4.4, PCB_BACK, PCB_BACK + 3.2),
              "header": b(*HEADER, PCB_BACK, BOARD_D), "SD slot": b(*SD_SLOT, PCB_BACK, PCB_BACK + 2),
-             "microphone and its sound path": b(MIC[0] - 1.2, MIC[0] + 1.2, MIC[1] - 1.8, MIC[1] + 2.4, PCB_BACK, PCB_BACK + 12),
+             "microphone and its sound path": b(MIC[0] + MIC_PATH[0], MIC[0] + MIC_PATH[1], MIC[1] + MIC_PATH[2], MIC[1] + MIC_PATH[3], PCB_BACK, PCB_BACK + 12),
              "clock battery socket and plug": b(*RTC_SOCKET, PCB_BACK, PCB_BACK + 12),
              "USB plug": b(USB_MOUTH_U - PLUG_L, USB_MOUTH_U, USB_W - PLUG_W / 2, USB_W + PLUG_W / 2,
                            USB_DEPTH - PLUG_H / 2, USB_DEPTH + PLUG_H / 2)}
