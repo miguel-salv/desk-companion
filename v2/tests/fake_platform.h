@@ -24,6 +24,9 @@ struct FakePlatform : Platform {
     int64_t real_utc = 1782907200;  // 1 Jul 2026, 12:00 UTC, at ms = 0
     bool wifi_exists = true, time_server_works = true, weather_works = true, forecast_works = true;
     int weather_status = 200;
+    bool places_work = true;
+    int place_status = 200;
+    std::string place_reply = R"([{"name":"Test Ville","local_names":{"en":"x"},"lat":12.34567,"lon":-98.7,"country":"US"}])";
     int64_t chip = 0;  // 0 means the clock chip lost its time
     double temp = 71.6;
 
@@ -81,11 +84,15 @@ struct FakePlatform : Platform {
     bool fetchStart(Fetch, const std::string &url) override { urls.push_back(url); return true; }
     Poll fetchPoll(Fetch kind, HttpReply &r) override {
         if (!wifiConnected()) return Poll::Failed;
-        if (kind == Fetch::Weather) {
+        if (kind == Fetch::Place) {
+            if (!places_work) return Poll::Failed;
+            r.status = place_status;
+            r.body = place_reply;
+        } else if (kind == Fetch::Weather) {
             if (!weather_works) return Poll::Failed;
             r.status = weather_status;
             r.body = R"({"weather":[{"main":"Clear"}],"main":{"temp":)" + std::to_string(temp) +
-                     R"(},"wind":{"speed":3},"name":"Testville"})";
+                     R"(},"wind":{"speed":3},"name":"Province of Elsewhere"})";
         } else {
             if (!forecast_works) return Poll::Failed;
             r.status = 200;

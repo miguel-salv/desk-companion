@@ -112,6 +112,12 @@ This checks the script that converts your poses:
 python3 tests/test_poses.py
 ```
 
+This checks that the screen is sent everything that changed, and that rain and snow stay cheap:
+
+```bash
+python3 tests/test_redraw.py
+```
+
 This treats the setup page's web server badly:
 
 ```bash

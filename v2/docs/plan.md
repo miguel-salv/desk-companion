@@ -184,11 +184,14 @@ The owner chose this for the microphone, over voice commands and Kirby reacting 
 
 Found on 2026-12-24 while trying out new features. None of those features were kept. They are in Git, in `v2/lab` at commit `ee81377`.
 
-| Problem | How sure | Fix |
-| --- | --- | --- |
-| A failed touch reading counts as letting go, which could cut a drag short | Reported. Needs the board | Ignore gaps under about 120 ms |
-| OpenWeatherMap calls looking up a city by name deprecated, though it works | From their docs | Store coordinates instead |
-| Falling rain redraws a lot of the clock page | Measured in the simulator | `v2/lab/weather-way` in that commit has a cheaper version |
+None are open for the one-clock version.
+
+Fixed on 2026-12-26. The first and last still need checking on the board:
+
+- **Touch:** a failed touch reading no longer counts as letting go, unless the readings keep failing for 120 ms. Really letting go still counts at once. See `core/touch_filter.h`.
+- **Weather:** it is asked for by position, because OpenWeatherMap calls asking by city name deprecated. The position is looked up once for each city, then saved. No real reply has been read yet, only ones written from their docs.
+- **Rain and snow:** they now send about 620% of the screen a second, the same as a dry day. It was 908% for rain and 971% for snow, measured in the simulator.
+- **Every screen** is now sent as separate bands of changed rows, not everything between the first and last. Check on the board that this doesn't tear. If it does, send first to last again in `main.ino`.
 
 Fixed on 2026-12-24: alarm changes are saved at once (on and off) or 0.3 seconds after the wheels stop, and an old forecast shows its age after 3 hours.
 
@@ -198,7 +201,8 @@ Only if the second clock comes back:
 
 - A message type from newer firmware blocks the queue for good. Fixed in `v2/lab/_base` in that commit.
 - The level bars don't move properly while recording. `voice_screen.cpp` reads the level twice, and reading resets it.
-- Reported, not checked: a crash just after a message arrives can lose it, and the second of two status updates within a second can be dropped for up to 10 minutes.
+- Reported, not checked: a crash just after a message arrives can lose it.
+- Fixed on 2026-12-26: the second of two status updates within a second was dropped for up to 10 minutes.
 
 ## Still to decide
 

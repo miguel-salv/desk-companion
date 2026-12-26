@@ -1,6 +1,7 @@
 // Unit tests for the clock's logic. Run with ctest, or run the program directly.
 #include "check.h"
 #include "core/dates.h"
+#include "core/touch_filter.h"
 
 int failures = 0;
 
@@ -95,7 +96,7 @@ static void v1_settings_come_from_storage() {
     CHECK(!w.b.set_setting("colour", "pink"));
     w.run(1 * MIN);
     CHECK(w.hhmm() == "21:02" || w.hhmm() == "21:01");
-    CHECK(w.p.urls.at(0).find("q=Kyoto,JP&appid=k1") != std::string::npos);
+    CHECK(w.p.urls.at(0).find("q=Kyoto,JP&limit=1&appid=k1") != std::string::npos);
     Brain again(w.p, SCREEN_W, SCREEN_H, 160);  // restart: still there
     again.begin();
     CHECK(again.settings().ssid == "home" && again.settings().timezone == "JST-9");
@@ -179,6 +180,88 @@ static void bad_replies_are_refused() {
     CHECK(n.temp_f == 55);
     CHECK(parse_weather(R"({"main":{"temp":-4.6},"weather":[{"main":"Snow"}]})", n));
     CHECK(n.temp_f == -5 && n.sky == Sky::Snow);
+}
+
+static void a_city_is_looked_up_once_then_asked_for_by_position() {
+    World w; w.b.begin(); w.run(2 * HOUR);
+    CHECK(w.p.count("/geo/1.0/direct?q=Test%20Ville,US&limit=1&appid=abc") == 1 && w.p.count("q=") == 1);
+    CHECK(w.p.count("/weather?lat=12.3457&lon=-98.7000&appid=abc") == w.p.count("/weather?") && w.p.count("/weather?") > 5);
+    CHECK(w.p.count("/forecast?lat=12.3457&lon=-98.7000&appid=abc") == w.p.count("/forecast?") && w.p.count("/forecast?") >= 2);
+    CHECK(w.b.weather.current().city == "Test Ville");  // not what the weather there calls it
+
+    w.p.urls.clear();
+    Brain again(w.p, SCREEN_W, SCREEN_H, 160);  // a restart remembers
+    again.begin();
+    for (int i = 0; i < 120; i++) { w.p.ms += 500; again.tick(); }
+    CHECK(w.p.count("/geo/") == 0 && again.weather.has_now() && again.weather.current().city == "Test Ville");
+
+    w.p.place_reply = R"([{"name":"Oslo","lat":59.9133,"lon":10.739}])";
+    again.set_setting("city", "Oslo,NO");
+    for (int i = 0; i < 120; i++) { w.p.ms += 500; again.tick(); }
+    CHECK(w.p.count("/geo/") == 1 && w.p.count("/weather?lat=59.9133&lon=10.7390") == 1);
+    CHECK(again.weather.current().city == "Oslo");
+    again.set_setting("key", "new");  // the same city, so no need to look again
+    for (int i = 0; i < 120; i++) { w.p.ms += 500; again.tick(); }
+    CHECK(w.p.count("/geo/") == 1 && w.p.count("&appid=new") == 2);
+}
+
+static void a_failed_lookup_is_named_and_retried() {
+    World w; w.p.place_reply = "[]"; w.b.begin(); w.run(1 * MIN);
+    CHECK(w.b.weather_status() == "CITY NOT FOUND" && w.p.count("/data/") == 0);
+    w.p.place_status = 401; w.run(6 * MIN);
+    CHECK(w.b.weather_status() == "KEY NOT ACCEPTED");
+    w.p.places_work = false; w.run(6 * MIN);
+    CHECK(w.b.weather_status() == "NO WEATHER YET" && !w.p.texts.count("place"));
+    w.p.places_work = true; w.p.place_status = 200;
+    w.p.place_reply = R"([{"name":"Test Ville","lat":1,"lon":2}])";
+    w.run(6 * MIN);
+    CHECK(w.b.weather_status().empty() && w.b.weather.has_forecast());
+}
+
+static void a_city_changed_mid_lookup_is_not_mixed_up() {
+    World w; w.b.begin();
+    while (!w.p.count("/geo/")) w.run(10, 10);
+    w.b.set_setting("city", "Oslo,NO");  // the reply on its way is for the old one
+    w.p.place_reply = R"([{"name":"Oslo","lat":59.9133,"lon":10.739}])";
+    w.run(1 * MIN);
+    CHECK(w.p.count("/geo/") == 2 && w.p.count("lat=12.") == 0 && w.b.weather.current().city == "Oslo");
+    CHECK(w.p.texts["place"] == "59.9133,10.7390|Oslo|Oslo,NO");
+}
+
+static void places_are_read_carefully() {
+    Place p; p.city = "kept";
+    bool missing;
+    for (const char *s : {"", "{", "<html>", "{}", R"([{"name":"X"}])", R"([{"lat":"1","lon":"2"}])", R"([{"lat":91,"lon":0}])"}) {
+        CHECK(!parse_place(s, "X", p, missing) && !missing);
+    }
+    CHECK(!parse_place("[]", "X", p, missing) && missing && p.city == "kept");
+    auto name = [&](const char *typed, const char *found) {
+        parse_place(std::string(R"([{"lat":0,"lon":-0.5,"name":")") + found + "\"}]", typed, p, missing);
+        return p.name;
+    };
+    CHECK(name("chicago,IL,US", "Chicago") == "Chicago");
+    CHECK(name("New York,NY,US", "New York County") == "New York");
+    CHECK(name("Z\xC3\xBCrich,CH", "Zurich") == "Zurich");
+    CHECK(name("Oslo", "") == "Oslo");
+
+    const Place back = Place::load(p.save());
+    CHECK(back.city == "Oslo" && back.name == "Oslo" && back.lat == 0 && back.lon == -0.5);
+    for (const char *s : {"", "|", "||", "1,2", "1,2|a", "1|a|b", "x,y|a|b", "1,2,3|a|b", "95,0|a|b"}) CHECK(Place::load(s).city.empty());
+}
+
+static void a_failed_touch_reading_does_not_let_go() {
+    using R = TouchRead;
+    TouchFilter f;
+    CHECK(!f.down(R::Failed, 0) && !f.down(R::Failed, 500));  // never starts a touch
+    CHECK(f.down(R::Down, 1000));
+    CHECK(f.down(R::Failed, 1015) && f.down(R::Failed, 1015 + TouchFilter::GAP_MS - 1));
+    CHECK(f.down(R::Down, 1140));
+    CHECK(f.down(R::Failed, 1155) && f.down(R::Failed, 1200) && f.down(R::Down, 1215));  // each gap is counted alone
+    CHECK(f.down(R::Failed, 5000));  // the main loop was busy, but this is the first failure
+    CHECK(!f.down(R::Failed, 5000 + TouchFilter::GAP_MS));  // given up on
+    CHECK(!f.down(R::Failed, 5200) && f.down(R::Down, 5215));
+    CHECK(!f.down(R::Up, 5230));  // really letting go is never delayed
+    CHECK(!f.down(R::Failed, 5245));
 }
 
 static void forecast_starts_tomorrow_and_rolls_over() {
@@ -400,6 +483,8 @@ int main(int argc, char **argv) {
         T(wifi_drop_recovers_and_time_keeps_going), T(clock_chip_gives_the_time_without_wifi),
         T(weather_errors_are_named), T(weather_errors_say_what_to_do), T(brightness_glides_and_never_goes_out), T(bad_replies_are_refused),
         T(forecast_starts_tomorrow_and_rolls_over), T(changing_city_drops_old_weather),
+        T(a_city_is_looked_up_once_then_asked_for_by_position), T(a_failed_lookup_is_named_and_retried),
+        T(a_city_changed_mid_lookup_is_not_mixed_up), T(places_are_read_carefully), T(a_failed_touch_reading_does_not_let_go),
         T(alarm_rings_once_a_day), T(alarm_wakes_the_screen_and_works_offline),
         T(alarm_set_for_a_passed_time_waits), T(alarm_survives_restarts),
         T(alarm_handles_midnight_and_clock_changes), T(alarm_works_fast_forwarded),

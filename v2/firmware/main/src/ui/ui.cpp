@@ -264,15 +264,22 @@ static void update_covers() {
 
 // ---- Setup and loop ----
 
-void ui_drawn_rows(int &first, int &last) {
+void ui_drawn_rows(void (*send)(void *, int, int), void *user) {
+    static constexpr int NEAR = 2;  // starting another band costs a little too, so take in tiny gaps
     const lv_disp_t *d = _lv_refr_get_disp_refreshing();
-    first = SCREEN_H;
-    last = -1;
+    bool drawn[SCREEN_H] = {};
     for (int i = 0; i < d->inv_p; i++) {
         if (d->inv_area_joined[i]) continue;
-        first = LV_MIN(first, d->inv_areas[i].y1);
-        last = LV_MAX(last, d->inv_areas[i].y2);
+        for (int y = LV_MAX(0, d->inv_areas[i].y1); y <= LV_MIN(SCREEN_H - 1, d->inv_areas[i].y2); y++) drawn[y] = true;
     }
+    int first = -1, last = -1;
+    for (int y = 0; y < SCREEN_H; y++) {
+        if (!drawn[y]) continue;
+        if (first >= 0 && y - last > NEAR + 1) { send(user, first, last); first = y; }
+        if (first < 0) first = y;
+        last = y;
+    }
+    if (first >= 0) send(user, first, last);
 }
 
 void ui_create(Brain &b) {

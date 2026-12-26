@@ -70,7 +70,7 @@ static void the_relay_never_sees_the_words() {
     Pair w; w.run(5 * SEC); w.a->send_note("MEET AT NOON"); w.run(15 * SEC);
     CHECK(w.read_b.size() == 1);
     for (const std::string &line : w.relay.seen) {
-        CHECK(line.find("NOON") == std::string::npos && line.find("Testville") == std::string::npos);
+        CHECK(line.find("NOON") == std::string::npos && line.find("Test Ville") == std::string::npos);
         CHECK(line.find(w.a->pal.link.pairing().code().substr(0, 9)) == std::string::npos);
     }
 }
@@ -276,7 +276,7 @@ static void kirby_is_never_lost_or_in_two_places() {
 static void their_time_and_weather_are_shared() {
     Pair w; w.pa.texts["timezone"] = "MST7"; w.power(true, false); w.run(1 * MIN);
     const TheirStatus &s = w.b->pal.theirs();
-    CHECK(s.utc_offset_min == -7 * 60 && s.has_weather && s.temp_f == 72 && s.city == "Testville" && s.sky == Sky::Clear);
+    CHECK(s.utc_offset_min == -7 * 60 && s.has_weather && s.temp_f == 72 && s.city == "Test Ville" && s.sky == Sky::Clear);
     CHECK(w.b->pal.presence(w.b->utc()) == "HERE NOW");
     w.pa.temp = 90; w.run(21 * MIN); CHECK(w.b->pal.theirs().temp_f == 90);
     w.pa.wifi_exists = false; w.run(3 * HOUR);

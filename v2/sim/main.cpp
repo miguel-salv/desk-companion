@@ -35,7 +35,7 @@ int64_t esp_timer_get_time(void) {
 
 struct Screen {
     int w, h;
-    std::vector<lv_color_t> pixels;
+    std::vector<lv_color_t> pixels, sent;  // what LVGL drew, and the rows of it a real screen would have
     lv_disp_draw_buf_t buffer;
     lv_disp_drv_t driver;
     lv_disp_t *disp = nullptr;
@@ -46,6 +46,7 @@ struct Screen {
     void open(int width, int height) {
         w = width; h = height;
         pixels.resize(w * h);
+        sent.resize(w * h);
         lv_disp_draw_buf_init(&buffer, pixels.data(), pixels.data(), w * h);
         lv_disp_drv_init(&driver);
         driver.hor_res = w;
@@ -57,10 +58,12 @@ struct Screen {
             Screen &s = *(Screen *)d->user_data;
             s.dirty = true;
             if (lv_disp_flush_is_last(d)) {
-                int first, last;
-                ui_drawn_rows(first, last);
                 s.redraws++;
-                s.rows_sent += LV_MAX(0, last - first + 1);
+                ui_drawn_rows([](void *user, int first, int last) {
+                    Screen &s = *(Screen *)user;
+                    s.rows_sent += last - first + 1;
+                    std::copy(s.pixels.begin() + first * s.w, s.pixels.begin() + (last + 1) * s.w, s.sent.begin() + first * s.w);
+                }, &s);
             }
             lv_disp_flush_ready(d);
         };
@@ -68,6 +71,22 @@ struct Screen {
     }
 };
 static Screen clock_screen, panel_screen;
+
+// Is the screen showing exactly what drawing it all again would? If not,
+// something moved without its old or new place being redrawn, or sent.
+static bool screen_is_right() {
+    Screen &s = clock_screen;
+    lv_refr_now(s.disp);
+    const std::vector<lv_color_t> showing = s.sent;
+    lv_obj_invalidate(lv_disp_get_scr_act(s.disp));
+    lv_refr_now(s.disp);
+    for (size_t i = 0; i < showing.size(); i++)
+        if (showing[i].full != s.pixels[i].full) {
+            printf("wrong at %d,%d\n", (int)i % s.w, (int)i / s.w);
+            return false;
+        }
+    return true;
+}
 
 // How bright a dimmed screen looks to the eye, from 0 to 1.
 static float glow() { return powf(brain->brightness() / 80.0f, 1 / 2.2f); }
@@ -77,7 +96,7 @@ static void screenshot(Screen &s, const char *path, float g) {
     FILE *f = fopen(path, "wb");
     if (!f) { perror(path); exit(1); }
     fprintf(f, "P6\n%d %d\n255\n", s.w, s.h);
-    for (lv_color_t c : s.pixels) {
+    for (lv_color_t c : s.sent) {
         const uint32_t v = lv_color_to32(c);
         for (int shift : {16, 8, 0}) fputc((int)((v >> shift & 255) * g), f);
     }
@@ -366,10 +385,15 @@ static int run_script(const std::string &script) {
         else if (cmd == "set") { in >> word; std::getline(in >> std::ws, line); if (!brain->set_setting(word, line)) return 2; }
         else if (cmd == "shot") { in >> word; screenshot(clock_screen, word.c_str(), glow()); }
         else if (cmd == "cost") {  // how much of the screen is redrawn while nothing happens
+            static constexpr int SECONDS = 20;  // long enough to even out what Kirby does by himself
             clock_screen.redraws = clock_screen.rows_sent = 0;
-            wait(2000);
-            printf("%s %ld redraws a second, sending %ld%% of the screen each second\n", line.c_str(), clock_screen.redraws / 2,
-                   clock_screen.rows_sent * 50 / SCREEN_H);
+            wait(SECONDS * 1000);
+            printf("%s %ld redraws a second, sending %ld%% of the screen each second\n", line.c_str(), clock_screen.redraws / SECONDS,
+                   clock_screen.rows_sent * 100 / SCREEN_H / SECONDS);
+        }
+        else if (cmd == "check") {  // for this long, looking about 15 times a second
+            in >> a;
+            for (int i = 0; i < a; i += 65) { wait(65); if (!screen_is_right()) return 3; }
         }
         else if (cmd == "panel") { in >> word; update_panel(); screenshot(panel_screen, word.c_str(), 1); }
         else if (cmd == "press") {  // a point on the panel
@@ -479,7 +503,7 @@ static void run_window() {
             SDL_RenderClear(renderer);
             int y = 0;
             for (Screen *s : {&clock_screen, &panel_screen}) {
-                if (s->dirty) SDL_UpdateTexture(s->texture, nullptr, s->pixels.data(), s->w * 2);
+                if (s->dirty) SDL_UpdateTexture(s->texture, nullptr, s->sent.data(), s->w * 2);
                 s->dirty = false;
                 SDL_Rect to = {0, y, s->w, s->h};
                 SDL_RenderCopy(renderer, s->texture, nullptr, &to);

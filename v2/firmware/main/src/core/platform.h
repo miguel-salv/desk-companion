@@ -6,7 +6,8 @@
 #include <vector>
 
 enum class Poll { Pending, Ok, Failed };
-enum class Fetch { Weather = 0, Forecast = 1 };
+enum class Fetch { Weather, Forecast, Place };  // Place: where a city is
+constexpr int FETCH_KINDS = 3;
 
 struct HttpReply {
     int status = 0;  // 0 means the server was never reached

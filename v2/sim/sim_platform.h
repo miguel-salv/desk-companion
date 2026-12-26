@@ -70,7 +70,7 @@ struct SimPlatform : Platform {
 
 private:
     void write_store();
-    int64_t joined_at_ = -1, tried_at_ = 0, scan_at_ = 0, real_ms_ = 0, sync_at_ = 0, fetch_at_[2] = {};
+    int64_t joined_at_ = -1, tried_at_ = 0, scan_at_ = 0, real_ms_ = 0, sync_at_ = 0, fetch_at_[FETCH_KINDS] = {};
     WifiTrouble trouble_ = WifiTrouble::None;
     std::string city_, key_, address_, scan_text_;
     RelaySocket socket_;

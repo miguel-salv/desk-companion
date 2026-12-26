@@ -88,10 +88,12 @@ bool SimPlatform::clockChipRead(int64_t &out) {
 
 bool SimPlatform::fetchStart(Fetch kind, const std::string &url) {
     fetch_at_[(int)kind] = ms;
-    const size_t from = url.find("q=") + 2;
-    city_ = url.substr(from, url.find_first_of(",&", from) - from);
-    key_ = url.substr(url.find("appid=") + 6, url.find("&units") - url.find("appid=") - 6);
-    for (size_t at; (at = city_.find("%20")) != std::string::npos;) city_.replace(at, 3, " ");
+    auto part = [&](const char *name) {
+        const size_t from = url.find(name) + strlen(name);
+        return url.substr(from, url.find('&', from) - from);
+    };
+    key_ = part("appid=");
+    if (kind == Fetch::Place) city_ = part("q=");
     return true;
 }
 
@@ -100,7 +102,11 @@ Poll SimPlatform::fetchPoll(Fetch kind, HttpReply &reply) {
     if (ms - fetch_at_[(int)kind] < 700) return Poll::Pending;
     if (!weather_on || !wifiConnected()) return Poll::Failed;
     if (key_ == "wrong") { reply.status = 401; return Poll::Ok; }
-    if (city_ == "Nowhere") { reply.status = 404; return Poll::Ok; }
+    if (kind == Fetch::Place) {  // everywhere is in Chicago, except Nowhere
+        reply.status = 200;
+        reply.body = city_.rfind("Nowhere", 0) == 0 ? "[]" : R"([{"name":"","lat":41.8756,"lon":-87.6244}])";
+        return Poll::Ok;
+    }
     static const char *const skies[] = {"Clear", "Clouds", "Rain", "Clear", "Snow"};
     auto temp = [](int64_t t) { return 62 + 14 * std::sin(t / 13750.0) + 8 * std::sin(t / 90000.0); };
     auto sky = [](int64_t t) { return std::string(skies[t / 3600 % 5]); };
@@ -108,7 +114,7 @@ Poll SimPlatform::fetchPoll(Fetch kind, HttpReply &reply) {
     reply.status = 200;
     if (kind == Fetch::Weather) {
         reply.body = R"({"weather":[{"main":")" + sky(t) + R"("}],"main":{"temp":)" + std::to_string(temp(t)) +
-                     R"(},"wind":{"speed":5},"name":")" + city_ + "\"}";
+                     R"(},"wind":{"speed":5}})";
         return Poll::Ok;
     }
     reply.body = R"({"list":[)";

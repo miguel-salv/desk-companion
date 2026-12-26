@@ -166,6 +166,7 @@ void Friend::share_status(Platform &p, const Weather &weather, const Now &now) {
     if (!link.connected() || !now.utc) return;
     if (!joined && !answer_ && seen_weather_ == weather.version() && status_sent_ >= 0 &&
         now.ms - status_sent_ < STATUS_MS) return;
+    if (now.utc == status_utc_) return;  // the other clock drops a second one with the same time, so wait
     JsonDocument doc;
     const time_t t = (time_t)now.utc;
     struct tm local, utc;
@@ -186,6 +187,7 @@ void Friend::share_status(Platform &p, const Weather &weather, const Now &now) {
     seen_connection_ = link.connections();
     seen_weather_ = weather.version();
     status_sent_ = now.ms;
+    status_utc_ = now.utc;
     answer_ = false;
 }
 

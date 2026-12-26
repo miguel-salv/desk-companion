@@ -63,13 +63,14 @@ void board_draw_rows(uint16_t *frame, int first, int last) {
 
 // The touch chip reports portrait positions. Which way round is a guess until
 // it is tried on the board: if touches land mirrored, change it here.
-bool board_touch(int &x, int &y) {
+TouchRead board_touch(int &x, int &y) {
     uint8_t d[5];
-    if (!read_reg(TOUCH, 0x02, d, 5) || (d[0] & 15) == 0 || (d[0] & 15) > 2) return false;
+    if (!read_reg(TOUCH, 0x02, d, 5) || (d[0] & 15) > 2) return TouchRead::Failed;  // it can only see two fingers
+    if ((d[0] & 15) == 0) return TouchRead::Up;
     const int across = (d[1] & 15) << 8 | d[2], down = (d[3] & 15) << 8 | d[4];
     x = down;
     y = SCREEN_H - 1 - across;
-    return true;
+    return TouchRead::Down;
 }
 
 void board_amplifier(bool on) { write_reg(EXPANDER, EXP_OUTPUT, EXP_SCREEN_RESET | (on ? EXP_AMPLIFIER : 0)); }

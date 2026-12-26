@@ -16,11 +16,8 @@ static lv_disp_drv_t display;
 
 // LVGL draws into one full picture. Send only the rows that changed.
 static void flush(lv_disp_drv_t *d, const lv_area_t *, lv_color_t *) {
-    if (lv_disp_flush_is_last(d)) {
-        int first, last;
-        ui_drawn_rows(first, last);
-        if (last >= first) board_draw_rows(frame, first, last);
-    }
+    if (lv_disp_flush_is_last(d))
+        ui_drawn_rows([](void *, int first, int last) { board_draw_rows(frame, first, last); }, nullptr);
     lv_disp_flush_ready(d);
 }
 
@@ -96,9 +93,10 @@ void loop() {
     static uint32_t last_touch = 0;
     if (millis() - last_touch >= 15) {
         last_touch = millis();
-        int x = 0, y = 0;
-        const bool down = board_touch(x, y);
-        ui_pointer(down, x, y);
+        static TouchFilter finger;
+        static int x = 0, y = 0;  // kept, for when a reading fails
+        const TouchRead read = board_touch(x, y);
+        ui_pointer(finger.down(read, millis()), x, y);
     }
     console();
     brain.tick();

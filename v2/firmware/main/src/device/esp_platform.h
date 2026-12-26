@@ -55,7 +55,7 @@ private:
         HttpReply reply;
     };
     static void fetch_task(void *job);
-    Job jobs_[2];
+    Job jobs_[FETCH_KINDS];
     Preferences saved_;
     RelaySocket socket_;
 

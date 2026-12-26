@@ -86,7 +86,7 @@ private:
     unsigned chimes_ = 0, seen_connection_ = 0, seen_weather_ = 0;
     size_t outbox_was_ = 0;
     int64_t said_hi_at_ = -HI_GAP_MS;
-    int64_t status_sent_ = -1;
+    int64_t status_sent_ = -1, status_utc_ = 0;
     bool answer_ = false;
     TheirStatus theirs_;
     Match::News match_news_ = Match::News::None;

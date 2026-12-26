@@ -55,15 +55,42 @@ void clock_page_hello() { kirby.wave(); }
 
 // ---- Rain and snow, falling behind the clouds ----
 
+// One object draws every drop. As objects of their own, LVGL would redraw five
+// extra rows above and below each, twice, which costs more than the drops do.
 static constexpr int DROPS = 11, FALL_TOP = 136, FALL_BOTTOM = 262;
-static lv_obj_t *drops[DROPS];
+// They fall in pairs, level with each other but apart, so fewer rows change.
+static constexpr int PAIRS = (DROPS + 1) / 2;
+static struct { int x, y; } drops[DROPS];
+static lv_obj_t *sky_falling;
+static bool snowing = false;
+
+static int drop_w() { return snowing ? 4 : 2; }
+static int drop_h() { return snowing ? 4 : 10; }
+static int drop_x() { return (int)lv_rand(8, SCREEN_W - 8); }
+
+// Where a drop at x is on the screen, or all it touched on its way down.
+static lv_area_t drop_area(int x, int from, int to) {
+    lv_area_t a;
+    lv_obj_get_coords(sky_falling, &a);
+    a.x1 += x;
+    a.y1 += from - FALL_TOP;
+    a.x2 = a.x1 + drop_w() - 1;
+    a.y2 = a.y1 + to - from + drop_h() - 1;
+    return a;
+}
 
 static void create_drops(lv_obj_t *page) {
-    for (int i = 0; i < DROPS; i++) {
-        drops[i] = box(page, 0, FALL_TOP, 4, 4);
-        lv_obj_set_style_bg_opa(drops[i], LV_OPA_COVER, 0);
-        show(drops[i], false);
-    }
+    sky_falling = box(page, 0, FALL_TOP, SCREEN_W, FALL_BOTTOM - FALL_TOP + 10);
+    lv_obj_add_event_cb(sky_falling, [](lv_event_t *e) {
+        lv_draw_rect_dsc_t d;
+        lv_draw_rect_dsc_init(&d);
+        d.bg_color = snowing ? COLOR_CREAM : lv_color_make(140, 170, 232);
+        for (const auto &o : drops) {
+            const lv_area_t a = drop_area(o.x, o.y, o.y);
+            lv_draw_rect(lv_event_get_draw_ctx(e), &d, &a);
+        }
+    }, LV_EVENT_DRAW_MAIN, nullptr);
+    show(sky_falling, false);
 }
 
 static void update_drops(Brain &b) {
@@ -76,19 +103,26 @@ static void update_drops(Brain &b) {
     static int kind = -1;
     if (kind != (on ? 1 + snow : 0)) {
         kind = on ? 1 + snow : 0;
-        for (int i = 0; i < DROPS; i++) {
-            show(drops[i], on);
-            lv_obj_set_size(drops[i], snow ? 4 : 2, snow ? 4 : 10);
-            lv_obj_set_style_bg_color(drops[i], snow ? COLOR_CREAM : lv_color_make(140, 170, 232), 0);
-            lv_obj_set_pos(drops[i], (int)lv_rand(8, SCREEN_W - 8), (int)lv_rand(FALL_TOP, FALL_BOTTOM));
-        }
+        snowing = snow;
+        for (int i = 0; i < DROPS; i++)
+            drops[i] = {drop_x(), i < PAIRS ? (int)lv_rand(FALL_TOP, FALL_BOTTOM) : drops[i - PAIRS].y};
+        show(sky_falling, on);
+        lv_obj_invalidate(sky_falling);
     }
     if (!on || lv_tick_elaps(last) < 50) return;
     last = lv_tick_get();
+    const bool seen = lv_obj_is_visible(sky_falling);
+    auto redraw = [&](int x, int from, int to) {
+        const lv_area_t a = drop_area(x, from, to);
+        if (seen) _lv_inv_area(lv_obj_get_disp(sky_falling), &a);  // exactly this. lv_obj_invalidate_area adds the five rows
+    };
     for (int i = 0; i < DROPS; i++) {
-        int y = lv_obj_get_y(drops[i]) + (snow ? 2 + i % 2 : 12 + i % 3 * 2), x = lv_obj_get_x(drops[i]);
-        if (y > FALL_BOTTOM) { y = FALL_TOP; x = (int)lv_rand(8, SCREEN_W - 8); }
-        lv_obj_set_pos(drops[i], x, y);
+        const int pair = i % PAIRS, was = drops[i].y;
+        drops[i].y += snow ? 2 + pair % 2 : 12 + pair % 3 * 2;
+        if (drops[i].y <= FALL_BOTTOM) { redraw(drops[i].x, was, drops[i].y); continue; }
+        redraw(drops[i].x, was, was);
+        drops[i] = {drop_x(), FALL_TOP};
+        redraw(drops[i].x, FALL_TOP, FALL_TOP);
     }
 }
 
